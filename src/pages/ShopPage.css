@@ -1,0 +1,19 @@
+.rookie-shop .rookie-section-heading { flex-wrap: wrap; gap: .75rem; }
+.rookie-shop-balance { padding: .55rem .8rem; color: #17377a; background: #e9efff; border-radius: .6rem; }
+.rookie-shop-layout { display: grid; grid-template-columns: minmax(14rem, 1fr) minmax(0, 2.8fr); gap: 1rem; align-items: start; }
+.rookie-shop-avatar { display: grid; gap: .65rem; background: #ffdb7f; color: #132857; }
+.rookie-shop-character { display: block; width: min(100%, 10rem); height: auto; margin: auto; }
+.rookie-shop-preview { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; font-size: .85rem; }
+.rookie-shop-avatar > .button { justify-self: start; }
+.rookie-shop-outfit, .rookie-shop-grid { padding: 0; margin: 0; list-style: none; }
+.rookie-shop-outfit li { display: flex; justify-content: space-between; align-items: center; gap: .45rem; padding: .45rem 0; border-top: 1px solid #19325a28; font-size: .85rem; }
+.rookie-shop-filters { display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0 .85rem; }
+.rookie-shop-filters [aria-pressed="true"] { background: #dce7ff; color: #163875; border-color: #668be8; }
+.rookie-shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11.5rem, 100%), 1fr)); gap: .75rem; }
+.rookie-shop-product { display: grid; align-content: start; gap: .4rem; }
+.rookie-shop-product h3, .rookie-shop-product p { margin: 0; }
+.rookie-shop-thumbnail { width: 4rem; height: auto; justify-self: center; }
+.rookie-shop-actions { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.rookie-shop-actions button { font-size: .8rem; padding-inline: .65rem; }
+.rookie-coach .rookie-dress-link { display: block; position: relative; z-index: 1; width: fit-content; margin-top: .6rem; text-underline-offset: .18em; text-decoration: underline; }
+@media (max-width: 730px) { .rookie-shop-layout { grid-template-columns: 1fr; } }
