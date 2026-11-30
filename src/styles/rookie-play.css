@@ -138,20 +138,10 @@
   align-items: flex-start;
 }
 .rookie-coach h2 { font-size: clamp(1.4rem, 2.2vw, 2.1rem); letter-spacing: -.04em; }
-.rookie-coach p { position: relative; z-index: 1; margin: 1rem 0 7rem; font-size: .9rem; }
+.rookie-coach .lookie-locker-room { margin-bottom: .75rem; }
+.rookie-coach h2 { margin-top: 1rem; }
+.rookie-coach p { position: relative; z-index: 1; margin: .6rem 0 1.25rem; font-size: .9rem; }
 .rookie-coach .button { position: relative; z-index: 1; margin-top: auto; }
-.rookie-coach-mascot {
-  position: absolute;
-  right: .7rem;
-  bottom: 3.65rem;
-  width: clamp(5.3rem, 11vw, 10.8rem);
-  height: auto;
-  animation: rookie-wave 3.4s ease-in-out infinite;
-}
-@keyframes rookie-wave {
-  0%, 100% { transform: translateY(0) rotate(-2deg); }
-  50% { transform: translateY(-.3rem) rotate(2deg); }
-}
 .rookie-home-section { margin-top: 2rem; }
 .rookie-home-section h2, .rookie-kbo-panel h2 { font-size: 1.35rem; }
 .rookie-section-heading {
@@ -218,14 +208,6 @@
 .rookie-watch #scene-explanation { margin-top: .8rem; }
 .rookie-chat { margin-top: .75rem; padding: 1.2rem; }
 .rookie-chat-heading { display: flex; align-items: center; gap: .65rem; margin-bottom: .8rem; }
-.rookie-chat-heading img {
-  background: #e8edff;
-  width: 2.3rem;
-  height: 2.3rem;
-  object-fit: contain;
-  border-radius: 50%;
-  padding: .2rem;
-}
 .rookie-chat-heading h2 { font-size: 1.15rem; }
 .rookie-chat-log {
   background: var(--rookie-bg);
@@ -311,7 +293,6 @@
   .rookie-home-grid, .rookie-replay-list, .rookie-learning { grid-template-columns: minmax(0, 1fr); }
   .rookie-coach { min-height: 16rem; }
   .rookie-coach p { margin-bottom: 1.75rem; }
-  .rookie-coach-mascot { width: clamp(5.2rem, 27vw, 9rem); bottom: .9rem; }
   .rookie-watch { display: flex; flex-direction: column; }
   .rookie-watch-heading, .rookie-watch .watch-main, .rookie-watch .watch-aside { width: 100%; }
   .rookie-app .quiz-layout { display: flex; flex-direction: column; }
@@ -319,6 +300,5 @@
   .rookie-history-size { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rookie-coach-mascot { animation: none; }
   .rookie-app .quiz-layout { transition: none; }
 }

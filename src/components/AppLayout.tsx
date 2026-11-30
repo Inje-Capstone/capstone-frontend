@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthContext'
 import ProgressProvider from '../state/ProgressProvider'
 import { useProgress } from '../state/ProgressContext'
 import ProfileAvatar from './ProfileAvatar'
+import MiniLookie from './MiniLookie'
 function Layout() {
  const {progress,storageWarning}=useProgress()
  const {state}=useAuth()
@@ -26,6 +27,7 @@ function Layout() {
    </NavLink></div>
   </header>
   <div id="main-content"><Outlet/></div>
+  <MiniLookie/>
  </div>
 }
 export default function AppLayout() {

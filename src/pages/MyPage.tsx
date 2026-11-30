@@ -14,7 +14,7 @@ import TeamIdentity from '../components/TeamIdentity'
 import type { LearningLevel,SupportedTeam } from '../types/backend'
 type Panel='photo'|'nickname'|'level'|'team'|'categories'|'settings'|'password'|'delete'|'logout'|''
 export default function MyPage() {
- const {signOutToSplash,refreshSession}=useAuth(),{progress,setCategories,setReview,setProfilePhoto,clearLocalData}=useProgress()
+ const {signOutToSplash,refreshSession}=useAuth(),{progress,setCategories,setReview,setProfilePhoto,setMiniLookieHidden,clearLocalData}=useProgress()
  const profile=useResource(useCallback(()=>getProfile(),[]))
  const teamOptions=useResource(useCallback(()=>getTeams(),[])),levelOptions=useResource(useCallback(()=>getLevels(),[]))
  const [panel,setPanel]=useState<Panel>(''),[value,setValue]=useState(''),[interest,setInterest]=useState(progress.categories)
@@ -82,6 +82,7 @@ export default function MyPage() {
  {panel==='categories'&&<><div className="chips">{categories.map(c=><button key={c} className={'chip '+(interest.includes(c)?'active':'')} aria-pressed={interest.includes(c)} onClick={()=>setInterest(interest.includes(c)?interest.filter(x=>x!==c):[...interest,c])}>{c}</button>)}</div><p className="muted small">관심 카테고리는 이 기기에 저장돼요.</p><button onClick={()=>{setCategories(interest);setPanel('')}}>저장</button></>}
  {panel==='settings'&&<div className="settings-list">
   <button className={'setting-button '+(progress.reviewEnabled?'enabled':'')} role="switch" aria-checked={progress.reviewEnabled} onClick={()=>setReview(!progress.reviewEnabled)}>시청 후 룰 복습 <strong>{progress.reviewEnabled?'ON':'OFF'}</strong></button>
+  <button className={'setting-button '+(progress.miniLookieHidden?'':'enabled')} role="switch" aria-checked={!progress.miniLookieHidden} onClick={()=>setMiniLookieHidden(!progress.miniLookieHidden)}>화면 아래 걷는 루키 <strong>{progress.miniLookieHidden?'OFF':'ON'}</strong></button>
   <button className={'setting-button '+(user?.gameNotificationEnabled?'enabled':'')} role="switch" aria-checked={user?.gameNotificationEnabled||false} disabled={busy} onClick={()=>void save('game-notification',!user?.gameNotificationEnabled,false)}>새 경기 알림 <strong>{user?.gameNotificationEnabled?'ON':'OFF'}</strong></button>
   <button className="setting-button" onClick={()=>open('password')}>비밀번호 변경</button>
   <button className="text-button withdrawal-link" onClick={()=>open('delete')}>회원 탈퇴</button>

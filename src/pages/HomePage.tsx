@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { getLoadout } from '../api/shopApi'
 import { useAuth } from '../auth/AuthContext'
 import ResourceState from '../components/ResourceState'
-import RookieMascot from '../components/RookieMascot'
+import LockerRoom, { MascotGenderButton } from '../components/LockerRoom'
 import TeamIdentity from '../components/TeamIdentity'
 import { teamForGameName } from '../data/kbo'
 import { isFavoriteReplay, orderReplays, watchGamePath } from '../data/replayGames'
@@ -46,13 +46,10 @@ export default function HomePage() {
       </section>
 
       <aside className="rookie-coach">
+        <LockerRoom outfit={outfit.data?.equipped} label="나의 루키 캐릭터" />
+        <MascotGenderButton />
         <h2>잘 몰라도,<br />같이 보면 재밌지!</h2>
         <p>야구가 궁금한 순간,<br />내가 옆에서 알려줄게.</p>
-        <RookieMascot
-            className="rookie-coach-mascot"
-            outfit={outfit.data?.equipped}
-            label="나의 루키 캐릭터"
-        />
         <Link className="button secondary-button" to={featured ? watchGamePath(featured) + '#rookie-chat' : '/dictionary'}>
           {featured ? '루키와 이야기하기' : '용어 사전 보기'} ↗
         </Link>

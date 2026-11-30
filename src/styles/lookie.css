@@ -1,0 +1,210 @@
+/* 도트 루키 — 층 그림(같은 캔버스 288×360)을 겹쳐 그린다. 크기는 바깥 클래스의 width로 정한다. */
+.lookie-mascot {
+  position: relative;
+  display: inline-block;
+  aspect-ratio: 288 / 360;
+  line-height: 0;
+}
+.lookie-mascot img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* 홈 라커룸 — 가운데 열린 라커 안에 착용 중인 모자·유니폼, 앞에 루키 */
+.lookie-locker-room {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: #f3cd6e;
+}
+.lookie-locker-room svg { display: block; width: 100%; height: 100%; }
+.lookie-locker-character {
+  position: absolute;
+  left: 76%;  /* 가운데 열린 라커(착용 아이템)를 가리지 않게 오른쪽 앞 */
+  bottom: 3%;
+  width: 44%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: translateX(-50%);
+}
+.lookie-locker-character .lookie-mascot {
+  width: 100%;
+  animation: lookie-idle 1.6s steps(2, jump-none) infinite;
+  transform-origin: 50% 100%;
+}
+.lookie-locker-character:hover .lookie-mascot { animation-duration: .8s; }
+.lookie-locker-character.hop-a .lookie-mascot { animation: lookie-hop-a .5s steps(4, jump-none) 1, lookie-idle 1.6s steps(2, jump-none) .5s infinite; }
+.lookie-locker-character.hop-b .lookie-mascot { animation: lookie-hop-b .5s steps(4, jump-none) 1, lookie-idle 1.6s steps(2, jump-none) .5s infinite; }
+.lookie-locker-character:focus-visible { outline-offset: .1rem; border-radius: .6rem; }
+@keyframes lookie-idle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5%); }
+}
+@keyframes lookie-hop-a {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  25% { transform: translateY(0) scale(1.04, .94); }
+  60% { transform: translateY(-14%) scale(.97, 1.04); }
+}
+@keyframes lookie-hop-b {  /* 같은 모양 — 연달아 눌러도 다시 시작하게 이름만 다르다 */
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  25% { transform: translateY(0) scale(1.04, .94); }
+  60% { transform: translateY(-14%) scale(.97, 1.04); }
+}
+.lookie-gender-button { align-self: center; }
+
+/* 작은 루키 — 화면 아래 바닥선만 걷는다(사이트 안에서만). 띠는 클릭을 막지 않고 루키만 누를 수 있다. */
+.mini-lookie-track {
+  --mini-lookie-size: 3.4rem;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--mini-lookie-size) * 1.25);
+  pointer-events: none;
+  z-index: 40;
+}
+.mini-lookie-walker {
+  position: absolute;
+  left: .5rem;
+  bottom: .2rem;
+  width: var(--mini-lookie-size);
+  animation: mini-lookie-stroll 46s linear infinite;
+}
+.mini-lookie-track.paused .mini-lookie-walker,
+.mini-lookie-track.paused .mini-lookie-body .lookie-mascot,
+.mini-lookie-walker:hover,
+.mini-lookie-walker:hover .lookie-mascot,
+.mini-lookie-walker:focus-within,
+.mini-lookie-walker:focus-within .lookie-mascot { animation-play-state: paused; }
+.mini-lookie-body {
+  pointer-events: auto;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.mini-lookie-body .lookie-mascot {
+  width: 100%;
+  animation: mini-lookie-step .46s steps(2, jump-none) infinite, mini-lookie-face 46s steps(1, end) infinite;
+  transform-origin: 50% 100%;
+}
+.mini-lookie-close {
+  pointer-events: auto;
+  position: absolute;
+  top: -.2rem;
+  right: -.6rem;
+  width: 1.4rem;
+  height: 1.4rem;
+  padding: 0;
+  border: 1px solid #c8d3ec;
+  border-radius: 50%;
+  background: #fff;
+  color: #4a5b80;
+  font-size: .85rem;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity .15s;
+}
+.mini-lookie-walker:hover .mini-lookie-close,
+.mini-lookie-close:focus-visible { opacity: 1; }
+.mini-lookie-bubble {
+  pointer-events: none;
+  position: absolute;
+  bottom: calc(100% + .3rem);
+  left: 50%;
+  width: max-content;
+  max-width: 14rem;
+  margin: 0;
+  padding: .45rem .7rem;
+  border: 2px solid var(--rookie-ink, #172f67);
+  border-radius: .7rem;
+  background: #fff;
+  color: var(--rookie-ink, #172f67);
+  font-size: .8rem;
+  font-weight: 700;
+  line-height: 1.35;
+  transform: translateX(-50%);
+}
+/* 왼쪽 → 오른쪽 끝(잠깐 섬) → 왼쪽 끝(잠깐 섬). 화면 폭에 맞춰 간다 */
+@keyframes mini-lookie-stroll {
+  0%, 6% { transform: translateX(0); }
+  44%, 56% { transform: translateX(calc(100vw - var(--mini-lookie-size) - 2.2rem)); }
+  94%, 100% { transform: translateX(0); }
+}
+/* 가는 쪽을 보게 — 오른쪽으로 갈 때 뒤집는다(그림이 왼쪽을 보고 있다) */
+@keyframes mini-lookie-face {
+  0% { scale: -1 1; }
+  50% { scale: 1 1; }
+}
+@keyframes mini-lookie-step {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-6%) rotate(2deg); }
+}
+
+/* 채팅 머리글 — 루키 얼굴만 동그랗게 */
+.rookie-chat-heading .lookie-mascot {
+  flex: none;
+  width: 2.3rem;
+  height: 2.3rem;
+  aspect-ratio: auto;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #e8edff;
+}
+.rookie-chat-heading .lookie-mascot img {
+  inset: auto;
+  left: -1.1rem;  /* 얼굴(캔버스 가로 52%·세로 48%)이 동그라미 가운데 */
+  top: -1.45rem;
+  width: 4.4rem;
+  height: auto;
+  aspect-ratio: 288 / 360;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lookie-locker-character .lookie-mascot,
+  .lookie-locker-character.hop-a .lookie-mascot,
+  .lookie-locker-character.hop-b .lookie-mascot { animation: none; }
+  /* 움직임 줄이기 — 걷지 않고 오른쪽 아래에 서 있는다 */
+  .mini-lookie-walker { left: auto; right: 1rem; animation: none; }
+  .mini-lookie-body .lookie-mascot { animation: none; }
+}
+@media (max-width: 46.25rem) {
+  .mini-lookie-track { --mini-lookie-size: 2.8rem; }
+}
+
+/* 작은 루키가 있으면 맨 아래 내용이 루키에 가리지 않게 */
+.rookie-app:has(.mini-lookie-track) #main-content { padding-bottom: 4.6rem; }
+
+/* 캐릭터를 누르는 버튼 — 앱 공용 버튼 칠(.rookie-app :is(button…), 파란 동그라미)을 끈다 */
+.rookie-app .lookie-locker-room > button.lookie-locker-character,
+.rookie-app .mini-lookie-walker > button.mini-lookie-body {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+}
+.rookie-app .mini-lookie-walker > button.mini-lookie-close {
+  min-height: 0;
+  padding: 0;
+  border: 1px solid #c8d3ec;
+  border-radius: 50%;
+  background: #fff;
+  color: #4a5b80;
+}
+
+/* 용어 사전 아래 보상 띠의 루키(예전 회색 캐릭터 자리) */
+.reward-field .reward-lookie { flex: none; width: 4.4rem; margin-top: -.4rem; }
