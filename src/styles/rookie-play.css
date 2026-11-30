@@ -138,8 +138,6 @@
   align-items: flex-start;
 }
 .rookie-coach h2 { font-size: clamp(1.4rem, 2.2vw, 2.1rem); letter-spacing: -.04em; }
-.rookie-coach .lookie-locker-room { margin-bottom: .75rem; }
-.rookie-coach h2 { margin-top: 1rem; }
 .rookie-coach p { position: relative; z-index: 1; margin: .6rem 0 1.25rem; font-size: .9rem; }
 .rookie-coach .button { position: relative; z-index: 1; margin-top: auto; }
 .rookie-home-section { margin-top: 2rem; }

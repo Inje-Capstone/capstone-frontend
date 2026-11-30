@@ -31,7 +31,7 @@ export function mascotLayers(gender: MascotGender, outfit?: Outfit): string[] {
   const accessory = outfit?.ACCESSORY ? accessories[outfit.ACCESSORY.code] : undefined
   return [
     hat ? `${gender}-cap` : gender,
-    ...(uniform ? [`${gender}-uniform-${uniform}`] : []),
+    `${gender}-uniform-${uniform ?? 'basic'}`,  // 기본 유니폼도 가슴 로고('L') 층이 있다
     ...(hat ? [`${gender}-hat-${hat}`] : []),
     ...(accessory ? [accessory] : []),
   ]

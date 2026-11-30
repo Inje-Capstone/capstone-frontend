@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { getLoadout } from '../api/shopApi'
 import { useAuth } from '../auth/AuthContext'
 import ResourceState from '../components/ResourceState'
-import LockerRoom, { MascotGenderButton } from '../components/LockerRoom'
+import LockerRoom from '../components/LockerRoom'
 import TeamIdentity from '../components/TeamIdentity'
 import { teamForGameName } from '../data/kbo'
 import { isFavoriteReplay, orderReplays, watchGamePath } from '../data/replayGames'
@@ -45,15 +45,8 @@ export default function HomePage() {
         {featured?.score_text && <p className="rookie-feature-score">{featured.score_text}</p>}
       </section>
 
-      <aside className="rookie-coach">
-        <LockerRoom outfit={outfit.data?.equipped} label="나의 루키 캐릭터" />
-        <MascotGenderButton />
-        <h2>잘 몰라도,<br />같이 보면 재밌지!</h2>
-        <p>야구가 궁금한 순간,<br />내가 옆에서 알려줄게.</p>
-        <Link className="button secondary-button" to={featured ? watchGamePath(featured) + '#rookie-chat' : '/dictionary'}>
-          {featured ? '루키와 이야기하기' : '용어 사전 보기'} ↗
-        </Link>
-        <Link className="rookie-dress-link" to="/shop">루키 꾸미기 ↗</Link>
+      <aside className="rookie-coach" aria-label="나의 루키 라커룸">
+        <LockerRoom outfit={outfit.data?.equipped} label="나의 루키 라커룸" />
       </aside>
     </div>
 

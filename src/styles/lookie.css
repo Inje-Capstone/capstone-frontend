@@ -15,36 +15,43 @@
   -webkit-user-drag: none;
 }
 
-/* 홈 라커룸 — 가운데 열린 라커 안에 착용 중인 모자·유니폼, 앞에 루키 */
+/* 홈 카드 = 라커룸(카드 전체를 채운다). 글·버튼 없이 라커룸과 루키, 바닥의 '선수 교체' 명패만 */
+.rookie-home-grid > .rookie-coach {
+  padding: 0;
+  background: #dfe6ef;
+}
 .lookie-locker-room {
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
-  border-radius: 1rem;
   overflow: hidden;
-  background: #f3cd6e;
+  background: #dfe6ef;
 }
-.lookie-locker-room svg { display: block; width: 100%; height: 100%; }
-.lookie-locker-character {
+.rookie-coach > .lookie-locker-room {
   position: absolute;
-  left: 76%;  /* 가운데 열린 라커(착용 아이템)를 가리지 않게 오른쪽 앞 */
-  bottom: 3%;
-  width: 44%;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  transform: translateX(-50%);
+  inset: 0;
+  aspect-ratio: auto;
 }
-.lookie-locker-character .lookie-mascot {
-  width: 100%;
-  animation: lookie-idle 1.6s steps(2, jump-none) infinite;
+.lookie-locker-room > svg { display: block; width: 100%; height: 100%; }
+
+/* 장면 안의 루키 — 평소엔 살짝 들썩이고, 누르면 뛴다. 선수 교체 때는 오른쪽으로 걸어 나가고 들어온다 */
+.lookie-scene-walk { cursor: pointer; outline: none; }
+.lookie-scene-walk:focus-visible .lookie-scene-sprite { filter: drop-shadow(0 0 1.5px #4a7bc8) drop-shadow(0 0 1.5px #4a7bc8); }
+.lookie-scene-sprite {
+  transform-box: fill-box;
   transform-origin: 50% 100%;
+  animation: lookie-idle 1.6s steps(2, jump-none) infinite;
 }
-.lookie-locker-character:hover .lookie-mascot { animation-duration: .8s; }
-.lookie-locker-character.hop-a .lookie-mascot { animation: lookie-hop-a .5s steps(4, jump-none) 1, lookie-idle 1.6s steps(2, jump-none) .5s infinite; }
-.lookie-locker-character.hop-b .lookie-mascot { animation: lookie-hop-b .5s steps(4, jump-none) 1, lookie-idle 1.6s steps(2, jump-none) .5s infinite; }
-.lookie-locker-character:focus-visible { outline-offset: .1rem; border-radius: .6rem; }
+.lookie-scene-walk:hover .lookie-scene-sprite { animation-duration: .8s; }
+.lookie-scene-sprite.hop-a { animation: lookie-hop-a .5s steps(4, jump-none) 1, lookie-idle 1.6s steps(2, jump-none) .5s infinite; }
+.lookie-scene-sprite.hop-b { animation: lookie-hop-b .5s steps(4, jump-none) 1, lookie-idle 1.6s steps(2, jump-none) .5s infinite; }
+/* 나갈 땐 점점 빨리, 들어올 땐 점점 천천히 — 화면 밖에 있는 시간을 줄인다 */
+.lookie-scene-walk.walk-out { animation: lookie-walk-out 1.1s cubic-bezier(.45, 0, 1, 1) forwards; cursor: default; }
+.lookie-scene-walk.walk-in { animation: lookie-walk-in 1.1s cubic-bezier(0, 0, .55, 1) forwards; cursor: default; }
+.lookie-scene-walk.walk-out .lookie-scene-sprite,
+.lookie-scene-walk.walk-in .lookie-scene-sprite { animation: lookie-walk-step .28s steps(2, jump-none) infinite; }
+/* 그림은 왼쪽을 보고 있다 — 오른쪽으로 걸어 나갈 때는 뒤집는다 */
+.lookie-scene-walk.walk-out .lookie-scene-sprite { scale: -1 1; }
 @keyframes lookie-idle {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-2.5%); }
@@ -59,7 +66,56 @@
   25% { transform: translateY(0) scale(1.04, .94); }
   60% { transform: translateY(-14%) scale(.97, 1.04); }
 }
-.lookie-gender-button { align-self: center; }
+/* 장면 좌표(가로 200칸) 기준 — 오른쪽 끝 밖까지 */
+@keyframes lookie-walk-out { from { transform: translateX(0); } to { transform: translateX(120px); } }
+@keyframes lookie-walk-in { from { transform: translateX(120px); } to { transform: translateX(0); } }
+@keyframes lookie-walk-step {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-4%) rotate(3deg); }
+}
+
+/* 선수 교체 명패 — 라커 명패처럼 남색 판에 도트 테두리, 들어올 루키 얼굴 */
+.rookie-app .lookie-locker-room > button.lookie-swap,
+.lookie-locker-room > button.lookie-swap {
+  position: absolute;
+  left: 4%;
+  bottom: 5%;
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 2.75rem;
+  padding: .3rem .7rem .3rem .35rem;
+  border: 0;
+  border-radius: 0;
+  background: #24395c;
+  color: #fff3d6;
+  font-size: .82rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  box-shadow: 0 0 0 2px #f1ead6, 0 0 0 4px #1d2d52, 5px 5px 0 2px rgba(29, 45, 82, .28);
+  cursor: pointer;
+}
+.rookie-app .lookie-locker-room > button.lookie-swap:hover { background: #2f4a78; filter: none; transform: none; }
+.rookie-app .lookie-locker-room > button.lookie-swap:active { transform: translate(1px, 1px); }
+.rookie-app .lookie-locker-room > button.lookie-swap:focus-visible { outline: 3px solid #4a7bc8; outline-offset: 5px; }
+.rookie-app .lookie-locker-room > button.lookie-swap[aria-disabled='true'] { cursor: wait; }
+.lookie-swap .lookie-swap-face {
+  flex: none;
+  width: 1.9rem;
+  height: 1.9rem;
+  aspect-ratio: auto;
+  overflow: hidden;
+  background: #f3cd6e;
+  box-shadow: 0 0 0 2px #1d2d52;
+}
+.lookie-swap .lookie-swap-face img {
+  inset: auto;
+  left: -.91rem;  /* 얼굴이 가운데 — 채팅 머리글과 같은 비율 */
+  top: -1.2rem;
+  width: 3.64rem;
+  height: auto;
+  aspect-ratio: 288 / 360;
+}
 
 /* 작은 루키 — 화면 아래 바닥선만 걷는다(사이트 안에서만). 띠는 클릭을 막지 않고 루키만 누를 수 있다. */
 .mini-lookie-track {
@@ -151,6 +207,26 @@
   0%, 100% { transform: translateY(0) rotate(-2deg); }
   50% { transform: translateY(-6%) rotate(2deg); }
 }
+/* 작은 루키·닫기 버튼 — 앱 공용 버튼 칠(.rookie-app :is(button…), 파란 동그라미)을 끈다 */
+.rookie-app .mini-lookie-walker > button.mini-lookie-body {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+}
+.rookie-app .mini-lookie-walker > button.mini-lookie-close {
+  min-height: 0;
+  padding: 0;
+  border: 1px solid #c8d3ec;
+  border-radius: 50%;
+  background: #fff;
+  color: #4a5b80;
+}
+/* 작은 루키가 있으면 맨 아래 내용이 루키에 가리지 않게 */
+.rookie-app:has(.mini-lookie-track) #main-content { padding-bottom: 4.6rem; }
 
 /* 채팅 머리글 — 루키 얼굴만 동그랗게 */
 .rookie-chat-heading .lookie-mascot {
@@ -171,40 +247,21 @@
   aspect-ratio: 288 / 360;
 }
 
+/* 용어 사전 아래 보상 띠의 루키(예전 회색 캐릭터 자리) */
+.reward-field .reward-lookie { flex: none; width: 4.4rem; margin-top: -.4rem; }
+
 @media (prefers-reduced-motion: reduce) {
-  .lookie-locker-character .lookie-mascot,
-  .lookie-locker-character.hop-a .lookie-mascot,
-  .lookie-locker-character.hop-b .lookie-mascot { animation: none; }
-  /* 움직임 줄이기 — 걷지 않고 오른쪽 아래에 서 있는다 */
+  /* 평소 들썩임·뛰기는 끈다. 직접 누른 선수 교체 걸음만 남긴다(사용자가 요청한 동작) */
+  .lookie-scene-sprite,
+  .lookie-scene-sprite.hop-a,
+  .lookie-scene-sprite.hop-b,
+  .lookie-scene-walk.walk-out .lookie-scene-sprite,
+  .lookie-scene-walk.walk-in .lookie-scene-sprite { animation: none; }
+  /* 작은 루키 — 걷지 않고 오른쪽 아래에 서 있는다 */
   .mini-lookie-walker { left: auto; right: 1rem; animation: none; }
   .mini-lookie-body .lookie-mascot { animation: none; }
 }
 @media (max-width: 46.25rem) {
   .mini-lookie-track { --mini-lookie-size: 2.8rem; }
+  .rookie-home-grid > .rookie-coach { min-height: 17rem; }
 }
-
-/* 작은 루키가 있으면 맨 아래 내용이 루키에 가리지 않게 */
-.rookie-app:has(.mini-lookie-track) #main-content { padding-bottom: 4.6rem; }
-
-/* 캐릭터를 누르는 버튼 — 앱 공용 버튼 칠(.rookie-app :is(button…), 파란 동그라미)을 끈다 */
-.rookie-app .lookie-locker-room > button.lookie-locker-character,
-.rookie-app .mini-lookie-walker > button.mini-lookie-body {
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  color: inherit;
-}
-.rookie-app .mini-lookie-walker > button.mini-lookie-close {
-  min-height: 0;
-  padding: 0;
-  border: 1px solid #c8d3ec;
-  border-radius: 50%;
-  background: #fff;
-  color: #4a5b80;
-}
-
-/* 용어 사전 아래 보상 띠의 루키(예전 회색 캐릭터 자리) */
-.reward-field .reward-lookie { flex: none; width: 4.4rem; margin-top: -.4rem; }
