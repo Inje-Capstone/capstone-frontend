@@ -29,8 +29,14 @@ export interface GameState {
 export interface ChatOut { answer: string; ok: boolean; source: string; context: string; used_event_ids: string[] }
 export interface TermSummary { id: string; name: string; category: string; category_label: string; aliases: string[]; summary: string }
 export interface Term extends TermSummary { level: number; body: string; levels: Record<string,string>; related: TermSummary[] }
+export type MascotGender = 'boy' | 'girl'
+
 export interface Progress {
   profilePhoto?: string
+  /** 루키 캐릭터 성별(이 기기·계정에만 저장). 없으면 남자 루키. */
+  mascot?: MascotGender
+  /** 화면 아래를 걸어 다니는 작은 루키를 숨겼나. */
+  miniLookieHidden?: boolean
   points: number; pointsBalanceConfirmed: boolean; inventory: string[]; equipped: Record<string,string>
   seenTerms: string[]; seenTermsByDay: Record<string,string[]>
   playback: Record<string,number>; reviewEnabled: boolean; categories: string[]
