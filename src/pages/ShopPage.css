@@ -1,19 +1,187 @@
 .rookie-shop .rookie-section-heading { flex-wrap: wrap; gap: .75rem; }
-.rookie-shop-balance { padding: .55rem .8rem; color: #17377a; background: #e9efff; border-radius: .6rem; }
-.rookie-shop-layout { display: grid; grid-template-columns: minmax(14rem, 1fr) minmax(0, 2.8fr); gap: 1rem; align-items: start; }
-.rookie-shop-avatar { display: grid; gap: .65rem; background: #ffdb7f; color: #132857; }
-.rookie-shop-character { display: block; width: min(100%, 10rem); height: auto; margin: auto; }
-.rookie-shop-preview { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; font-size: .85rem; }
+.rookie-shop-balance { padding: .55rem .85rem; color: #17377a; background: #e9efff; border-radius: .65rem; font-variant-numeric: tabular-nums; }
+.rookie-shop-layout { display: grid; grid-template-columns: minmax(15rem, 1fr) minmax(0, 2.8fr); gap: 1.15rem; align-items: start; }
+
+/* 좌측 나의 루키 미리보기 카드 */
+.rookie-app .rookie-card.rookie-shop-avatar { display: grid; gap: .75rem; padding: 1.15rem; background: #fff6dc; border-color: #eed692; color: #132857; }
+.rookie-shop-character-wrap {
+  display: grid;
+  place-items: center;
+  padding: .65rem .5rem .85rem;
+  border-radius: 1rem;
+  background: radial-gradient(circle at 50% 62%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 70%);
+}
+.rookie-shop-character { display: block; width: min(100%, 10.5rem); height: auto; margin: auto; }
+.rookie-shop-preview { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; font-size: .84rem; font-weight: 700; }
 .rookie-shop-avatar > .button { justify-self: start; }
 .rookie-shop-outfit, .rookie-shop-grid { padding: 0; margin: 0; list-style: none; }
-.rookie-shop-outfit li { display: flex; justify-content: space-between; align-items: center; gap: .45rem; padding: .45rem 0; border-top: 1px solid #19325a28; font-size: .85rem; }
-.rookie-shop-filters { display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0 .85rem; }
-.rookie-shop-filters [aria-pressed="true"] { background: #dce7ff; color: #163875; border-color: #668be8; }
-.rookie-shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11.5rem, 100%), 1fr)); gap: .75rem; }
-.rookie-shop-product { display: grid; align-content: start; gap: .4rem; }
-.rookie-shop-product h3, .rookie-shop-product p { margin: 0; }
-.rookie-shop-thumbnail { width: 4rem; height: auto; justify-self: center; }
-.rookie-shop-actions { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
-.rookie-shop-actions button { font-size: .8rem; padding-inline: .65rem; }
+.rookie-shop-outfit li { display: flex; justify-content: space-between; align-items: center; gap: .45rem; padding: .5rem 0; border-top: 1px solid #19325a24; font-size: .85rem; }
+.rookie-shop-outfit-info { display: grid; gap: .15rem; }
+.rookie-shop-outfit-name { display: inline-flex; align-items: center; gap: .38rem; }
+
+/* 2색 구단 스와치 */
+.rookie-team-swatch {
+  display: inline-block;
+  flex: none;
+  width: .78rem;
+  height: .78rem;
+  border-radius: 50%;
+  border: 1.5px solid rgba(23, 47, 103, 0.25);
+  background: linear-gradient(135deg, var(--team-primary, #315bdc) 55%, var(--team-secondary, #1e3a8a) 55%);
+}
+
+/* 필터 바 */
+.rookie-shop-filters { display: flex; flex-wrap: wrap; gap: .45rem; margin: .6rem 0 .95rem; }
+.rookie-app .rookie-shop-filters button[aria-pressed="true"] { background: #dce7ff; color: #163875; border-color: #668be8; font-weight: 700; }
+
+/* 상품 그리드 + 10구단 명확 구분 카드 */
+.rookie-shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr)); gap: .9rem; }
+.rookie-shop-product {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: .55rem;
+  padding: 0 .9rem .9rem;
+  overflow: hidden;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+.rookie-shop-product:hover {
+  border-color: var(--team-primary, var(--rookie-border));
+  box-shadow: 0 6px 18px rgba(23, 47, 103, 0.08);
+  transform: translateY(-2px);
+}
+.rookie-shop-product.is-previewing {
+  border-color: var(--team-primary, #315bdc);
+  box-shadow: 0 0 0 2px var(--team-primary, #315bdc);
+}
+.rookie-shop-product.is-wearing {
+  background: linear-gradient(180deg, var(--team-surface, #f3f6fe) 0%, #ffffff 38%);
+}
+
+/* 상단 구단 2색 컬러 바 */
+.rookie-shop-team-bar {
+  display: grid;
+  grid-template-columns: 72% 28%;
+  height: .36rem;
+  margin: 0 -.9rem;
+}
+.team-bar-primary { background: var(--team-primary, #315bdc); }
+.team-bar-secondary { background: var(--team-secondary, #1e3a8a); }
+
+/* 카드 상단 구단 엠블럼 + 상태/가격 */
+.rookie-shop-product-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+  margin-top: .15rem;
+}
+.rookie-shop-team-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-width: 0;
+  font-size: .76rem;
+  font-weight: 800;
+  color: var(--rookie-ink, #172f67);
+}
+.rookie-shop-team-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rookie-shop-team-emblem {
+  flex: none;
+  width: 1.25rem;
+  height: 1.05rem;
+  object-fit: contain;
+}
+.rookie-shop-status {
+  flex: none;
+  font-size: .78rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--rookie-muted, #536385);
+}
+.rookie-shop-status.wearing {
+  padding: .15rem .48rem;
+  border-radius: 999px;
+  background: var(--team-badge, var(--team-primary, #315bdc));
+  color: #fff;
+  font-size: .72rem;
+}
+.rookie-shop-status.owned {
+  color: #254ac1;
+}
+
+/* 슬롯별 클로즈업 썸네일 스테이지 — 앱 공용 버튼 스타일 오버라이드 */
+.rookie-app .rookie-shop-product > button.rookie-shop-stage,
+.rookie-shop-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 7.4rem;
+  padding: 0;
+  border: 1.5px solid color-mix(in srgb, var(--team-primary, #315bdc) 22%, transparent);
+  border-radius: .95rem;
+  background: radial-gradient(circle at 50% 55%, #ffffff 0%, var(--team-surface, #f3f6fe) 78%);
+  overflow: hidden;
+  cursor: pointer;
+  color: inherit;
+}
+.rookie-shop-thumbnail {
+  width: 5.5rem;
+  height: auto;
+  pointer-events: none;
+  transition: transform 0.2s cubic-bezier(0.2, 0.85, 0.35, 1);
+}
+/* 모자 아이템: 모자가 스테이지 중앙에 꽉 차도록 상단 클로즈업 */
+.rookie-shop-stage.slot-hat .rookie-shop-thumbnail {
+  transform: scale(1.62) translateY(25%);
+}
+/* 유니폼 아이템: 상의 패턴·소매·가슴 이니셜이 꽉 차도록 몸통 클로즈업 */
+.rookie-shop-stage.slot-uniform .rookie-shop-thumbnail {
+  transform: scale(1.92) translateY(-23%);
+}
+/* 소품 아이템: 손 소품(글러브/타월)이 또렷하게 보이도록 프레이밍 */
+.rookie-shop-stage.slot-accessory .rookie-shop-thumbnail {
+  transform: scale(1.3) translateY(-10%);
+}
+.rookie-shop-stage:hover .rookie-shop-thumbnail {
+  filter: drop-shadow(0 4px 6px rgba(23, 47, 103, 0.14));
+}
+.rookie-shop-slot-pill {
+  position: absolute;
+  right: .45rem;
+  bottom: .4rem;
+  padding: .12rem .45rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(23, 47, 103, 0.12);
+  color: var(--rookie-ink, #172f67);
+  font-size: .68rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* 상품명 + 디자인 포인트 힌트 */
+.rookie-shop-meta { display: grid; gap: .18rem; }
+.rookie-shop-product h3 { margin: 0; font-size: .95rem; line-height: 1.3; word-break: keep-all; }
+.rookie-shop-motif { margin: 0; font-size: .74rem; font-weight: 600; color: var(--rookie-muted, #536385); }
+
+.rookie-shop-actions { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-top: .1rem; }
+.rookie-shop-actions button { font-size: .8rem; padding-inline: .7rem; min-height: 2.25rem; }
 .rookie-coach .rookie-dress-link { display: block; position: relative; z-index: 1; width: fit-content; margin-top: .6rem; text-underline-offset: .18em; text-decoration: underline; }
-@media (max-width: 730px) { .rookie-shop-layout { grid-template-columns: 1fr; } }
+
+@media (max-width: 730px) {
+  .rookie-shop-layout { grid-template-columns: 1fr; }
+  .rookie-shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+  .rookie-app .rookie-shop-product > button.rookie-shop-stage,
+  .rookie-shop-stage { height: 6.4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rookie-shop-product,
+  .rookie-shop-thumbnail { transition: none; }
+  .rookie-shop-product:hover { transform: none; }
+}
