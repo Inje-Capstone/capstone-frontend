@@ -1,3 +1,5 @@
+import { currentQuizPeriod } from './quiz/quizPeriod'
+import './quiz/QuizPage.css'
 import { useCallback, useState } from 'react'
 import { quizService } from '../services/quizService'
 import type { QuizAttemptSummary } from '../types/quiz'
@@ -9,19 +11,19 @@ import { useQuizSession } from './quiz/useQuizSession'
 
 export default function QuizPage() {
   const [historyFilter, setHistoryFilter] = useState<'all' | 'correct' | 'incorrect'>('all')
-  const [historyExpanded, setHistoryExpanded] = useState(false)
   const history = useResource<QuizAttempt[]>(useCallback(signal => quizService.attempts({
     limit: 10,
     correct: historyFilter === 'all' ? undefined : historyFilter === 'correct',
   }, signal), [historyFilter]))
   const summary = useResource<QuizAttemptSummary>(useCallback(signal => quizService.summary(signal), []))
+  const [period, setPeriod] = useState(currentQuizPeriod)
   const session = useQuizSession(() => {
     history.retry()
     summary.retry()
   })
 
   return (
-    <main className={'page quiz-layout' + (historyExpanded ? ' history-expanded' : '')}>
+    <main className="page quiz-layout">
       <QuizQuestionPanel
         questions={session.questions}
         item={session.item}
@@ -31,7 +33,9 @@ export default function QuizPage() {
         index={session.index}
         busy={session.busy}
         error={session.error}
-        onLoad={() => void session.load()}
+        period={period}
+        onPeriodChange={setPeriod}
+        onLoad={() => void session.load(period)}
         onAnswer={() => void session.answer()}
         onSelect={session.setChoice}
         onMove={session.moveTo}
@@ -40,9 +44,7 @@ export default function QuizPage() {
         attempts={history}
         summary={summary}
         filter={historyFilter}
-        expanded={historyExpanded}
         onFilterChange={setHistoryFilter}
-        onToggleWidth={() => setHistoryExpanded(value => !value)}
         onRefresh={() => { history.retry(); summary.retry() }}
       />
     </main>

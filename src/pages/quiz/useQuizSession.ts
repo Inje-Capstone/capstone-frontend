@@ -1,3 +1,4 @@
+import { currentQuizPeriod, type QuizPeriod } from './quizPeriod'
 import { useRef, useState } from 'react'
 import { getErrorMessage } from '../../api/apiClient'
 import { quizService } from '../../services/quizService'
@@ -18,12 +19,17 @@ export function useQuizSession(onAnswerSaved: () => void) {
   const selected = result?.choiceId ?? choice
   const correctCount = Object.values(answers).filter(answer => answer.correct).length
 
-  async function load() {
+  async function load(period: QuizPeriod) {
     if (lock.current) return
     lock.current = true
     setBusy(true)
     setError('')
     try {
+      const today = currentQuizPeriod().start
+      if (period.start !== today || period.end !== today) {
+        setError('이전 퀴즈 조회는 아직 연결되지 않았어요.')
+        return
+      }
       const loaded = await quizService.load()
       if (!loaded.length) {
         setError('현재 풀 수 있는 퀴즈가 없어요.')

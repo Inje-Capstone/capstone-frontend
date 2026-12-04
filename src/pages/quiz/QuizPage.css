@@ -1,0 +1,9 @@
+
+.rookie-app .quiz-layout { --layout-quiz-columns: repeat(2, minmax(0, 1fr)); }
+.quiz-layout .quiz-history { width: 100%; max-width: none; }
+.quiz-history-limit { display: flex; justify-content: flex-end; }
+.quiz-history-limit select { width: auto; }
+.quiz-load-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.quiz-period-dialog { border: 0; border-radius: .8rem; padding: 1.25rem; }
+.quiz-period-dialog::backdrop { background: #172b4c77; }
+.quiz-period-dialog label { display: grid; gap: .3rem; margin-block: .6rem; }
