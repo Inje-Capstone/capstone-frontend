@@ -50,7 +50,8 @@
   box-shadow: 0 6px 18px rgba(23, 47, 103, 0.08);
   transform: translateY(-2px);
 }
-.rookie-shop-product.is-previewing {
+.rookie-shop-product.is-previewing,
+.rookie-shop-product.is-wearing {
   border-color: var(--team-primary, #315bdc);
   box-shadow: 0 0 0 2px var(--team-primary, #315bdc);
 }
@@ -185,3 +186,20 @@
   .rookie-shop-thumbnail { transition: none; }
   .rookie-shop-product:hover { transform: none; }
 }
+
+.shop-price-row { display:flex; align-items:center; justify-content:space-between; gap:.5rem }
+.rookie-shop-actions .shop-unequip { background:#fff0bf; color:#624910 }
+
+.shop-wallet { display: grid; gap: .5rem; justify-items: end; }
+.rookie-shop .shop-locker { border-radius: .5rem; }
+.shop-filter-panel { width: min(29rem, 94vw); padding: 1rem; border: 1px solid #a8b9e7; border-radius: .8rem; }
+.shop-filter-options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .35rem; }
+.shop-filter-options button { padding: .35rem; font-size: .78rem; border-radius: 999px; }
+.shop-filter-options .shop-club-option { border-radius: .6rem; min-height: 2.6rem; }
+.shop-club-option img { width: 2rem; height: 2rem; object-fit: contain; vertical-align: middle; }
+.shop-filter-options button[aria-pressed="true"], .rookie-shop .shop-locker[aria-pressed="true"] {
+  background: #dce7ff;
+  color: #163875;
+  outline: 2px solid #668be8;
+}
+.shop-filter-actions { display: flex; gap: .5rem; margin-top: 1rem; }
