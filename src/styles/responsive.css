@@ -17,7 +17,7 @@ html{font-size:clamp(16px,calc(10px + .5vw),24px)}
 .watch-page{width:100%;padding-inline:var(--layout-content-padding);align-items:start;grid-template-columns:var(--layout-watch-columns);gap:1.25rem}
 .analysis-panel dd,.explanation-card,.analysis-note,.chat-message{overflow-wrap:anywhere}
 .analysis-panel>summary{flex-wrap:wrap}
-.reward-strip{flex-shrink:0;padding-inline:var(--layout-content-padding);flex-wrap:wrap;padding-bottom:.75rem}
+
 .profile-content{width:58%;max-width:none;min-width:min(100%,36rem)}
 .login-page{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:clamp(2rem,8svh,7rem) 1.5rem}
 .login-panel{width:25rem;margin:auto 0}
@@ -49,7 +49,6 @@ html{font-size:clamp(16px,calc(10px + .5vw),24px)}
  .game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .nav-right{gap:.5rem}.app-nav{gap:1rem}.app-nav nav{gap:1rem}
  .quiz-feedback{flex-wrap:wrap}.profile-content{width:100%}
- .reward-strip{gap:1rem}.reward-field{width:23rem;max-width:100%}
 }
 /* Retain the existing narrow-screen fallback; mobile polish is outside this change. */
 @media(max-width:650px){

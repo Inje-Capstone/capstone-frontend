@@ -29,8 +29,7 @@ export default function KboPage() {
 
   return <main className="page rookie-kbo">
     <header className="rookie-intro">
-      <h1>우리 팀의 야구가 궁금하다면.</h1>
-      <p>KBO 순위와 구단별 기록을 살펴보세요.</p>
+      <h1>KBO 순위와 구단별 기록을 살펴보세요.</h1>
     </header>
     <div className="rookie-kbo-nav" role="group" aria-label="KBO 정보 보기">
       {views.map(view => <button key={view.id} type="button" aria-pressed={active === view.id}
@@ -51,7 +50,7 @@ export default function KboPage() {
             <tr key={code} className={code === favorite ? 'favorite-club' : undefined}>
               <td>{i + 1}</td>
               <th scope="row"><TeamIdentity team={code} name={nameFor(code)} />
-                {code === favorite && <span className="rookie-favorite-label">응원팀</span>}
+                {code === favorite && <span className="rookie-favorite-star" role="img" aria-label="응원팀">★</span>}
               </th>
               <td>{win}</td><td>{loss}</td><td>{draw}</td><td>{pct}</td><td>{gap}</td>
             </tr>)}</tbody>
@@ -64,11 +63,11 @@ export default function KboPage() {
     </section> : <section className="rookie-card rookie-kbo-panel">
       <div className="rookie-section-heading">
         <h2>우리 팀 기록</h2>
-        <label>구단 <select value={club} onChange={event => {
+        <select aria-label="구단 선택" value={club} onChange={event => {
           const next = new URLSearchParams(search)
           next.set('team', event.target.value)
           setSearch(next, { replace: true })
-        }}>{standings.map(([code]) => <option key={code} value={code}>{nameFor(code)}</option>)}</select></label>
+        }}>{standings.map(([code]) => <option key={code} value={code}>{nameFor(code)}</option>)}</select>
       </div>
       <TeamIdentity team={club} name={nameFor(club)} />
       <dl className="rookie-team-stats">

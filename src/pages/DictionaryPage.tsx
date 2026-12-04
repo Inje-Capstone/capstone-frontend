@@ -3,7 +3,7 @@ import { Link,useLocation,useSearchParams } from 'react-router-dom'
 import { useResource } from '../hooks/useResource'
 import { listTerms,getTerm } from '../services/gameService'
 import ResourceState from '../components/ResourceState'
-import RewardStrip from '../components/RewardStrip'
+import './DictionaryPage.css'
 import type { Term, TermSummary } from '../types/mvp'
 export default function DictionaryPage() {
  const location=useLocation(),[params,setParams]=useSearchParams()
@@ -14,9 +14,9 @@ export default function DictionaryPage() {
  const filters=['전체','기본 룰','구종 · 투구','전술 · 기록','응원 문화']
  const filtered=terms.data?.filter(t=>(category==='전체'||t.category_label===category)&&[t.name,...t.aliases].some(n=>n.toLowerCase().includes(query.trim().toLowerCase()))).sort((a,b)=>(ascending?1:-1)*a.name.localeCompare(b.name,'ko'))
  const fromWatch=typeof location.state?.watch==='string'?location.state.watch:null
- return <>
+ return (
   <main className="page dictionary-layout"><section aria-label="용어 목록">
-   <label className="search-box"><span className="sr-only">용어 검색</span><input type="search" placeholder="용어 검색" value={query} onChange={e=>setQuery(e.target.value)}/><span aria-hidden="true">⌕</span></label>
+   <label className="search-box"><span className="sr-only">용어 검색</span><input type="search" placeholder="용어 검색" value={query} onChange={e=>setQuery(e.target.value)}/><span className="dictionary-search-icon" aria-hidden="true" /></label>
    <div className="chips">{filters.map(c=><button key={c} className={'chip '+(category===c?'active':'')} aria-pressed={category===c} onClick={()=>setCategory(c)}>{c}</button>)}</div>
    <div className="dictionary-sort"><button className="chip" aria-label={ascending?'가나다순 오름차순, 내림차순으로 변경':'가나다순 내림차순, 오름차순으로 변경'} aria-pressed={!ascending} onClick={()=>setAscending(v=>!v)}>가나다순 <span aria-hidden="true">{ascending?'↑':'↓'}</span></button></div>
    <ResourceState {...terms}/>
@@ -30,7 +30,7 @@ export default function DictionaryPage() {
     <h2>관련 용어</h2><div className="chips">{detail.data.related.length?detail.data.related.map(t=><button className="chip" key={t.id} onClick={()=>setParams({term:t.id},{state:location.state})}>{t.name}</button>):<span className="muted">관련 용어가 없어요.</span>}</div>
     <div className="between">{fromWatch?<Link className="button secondary-button small-button" to={'/watch/'+encodeURIComponent(fromWatch)}>← 보던 경기로</Link>:<span/>}<Link className="button small-button" to="/quiz">퀴즈 풀기</Link></div>
    </>}
-  </section></main><RewardStrip/>
- </>
+  </section></main>
+ )
 }
 
