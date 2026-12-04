@@ -5,13 +5,19 @@ import { useAuth } from '../auth/AuthContext'
 import ResourceState from '../components/ResourceState'
 import TicketSubmission from '../components/TicketSubmission'
 import LockerRoom from '../components/LockerRoom'
-import { teamEmblems } from '../data/teamAssets'
+import TeamIdentity from '../components/TeamIdentity'
 import './HomePage.css'
 import { teamForGameName } from '../data/kbo'
 import { isFavoriteReplay, orderReplays, watchGamePath } from '../data/replayGames'
 import { useResource } from '../hooks/useResource'
 import { listGames } from '../services/gameService'
 import { useProgress } from '../state/ProgressContext'
+
+// The game list reports scores in away:home order.
+function replayScores(scoreText: string | null) {
+  const match = scoreText?.match(/^\s*(\d+)\s*:\s*(\d+)\s*$/)
+  return match ? { away: match[1], home: match[2] } : null
+}
 
 export default function HomePage() {
   const { state } = useAuth()
@@ -59,22 +65,26 @@ export default function HomePage() {
       </div>
       <ResourceState {...games} />
       {games.data?.length === 0 && <p className="muted">아직 등록된 경기가 없어요.</p>}
-      <ul className="rookie-replay-list">{visible.map(game => <li key={game.id} className="rookie-card rookie-replay">
-        <div className="rookie-replay-teams">
-          {[game.away_team, game.home_team].map((name, index) => {
-            const code = teamForGameName(name)?.code
-            const emblem = code ? teamEmblems[code] : undefined
-            return <div className="replay-team" key={index === 0 ? 'away' : 'home'}>
-              {emblem ? <img src={emblem} alt={name} /> : <span>{name}</span>}
-            </div>
-          })}
-        </div>
-        {game.score_text && <p className="replay-score">{game.score_text}</p>}
-        <small className="replay-details">{game.date} · {game.stadium}{isFavoriteReplay(game, team) ? ' · 응원팀 경기' : ''}</small>
-        {game.playback ? <Link to={watchGamePath(game)} className="button secondary-button small-button"
-                               aria-label={game.home_team + ' 대 ' + game.away_team + ' 경기 보기'}>경기 보기 ↗</Link>
-            : <small className="muted">영상 미확보</small>}
-      </li>)}</ul>
+      <ul className="rookie-replay-list">{visible.map(game => {
+        const scores = replayScores(game.score_text)
+        const sides = [
+          { side: 'away', name: game.away_team, score: scores?.away },
+          { side: 'home', name: game.home_team, score: scores?.home },
+        ]
+        return <li key={game.id} className="rookie-card rookie-replay">
+          <div className="rookie-replay-teams">
+            {sides.map(({ side, name, score }) => (
+              <div className="replay-team" key={side}>
+                <TeamIdentity team={teamForGameName(name)?.code ?? null} name={name} />
+                {score !== undefined && <strong className="replay-score">{score}</strong>}
+              </div>
+            ))}
+          </div>
+          {!scores && game.score_text && <p className="replay-score">{game.score_text}</p>}
+          {game.playback && <Link to={watchGamePath(game)} className="button secondary-button small-button"
+            aria-label={game.away_team + ' 대 ' + game.home_team + ' 경기 보기'}>경기 보기 ↗</Link>}
+        </li>
+      })}</ul>
       {!expanded && ordered.length > visible.length &&
           <button className="secondary-button" onClick={() => setExpanded(true)}>더 보기</button>}
     </section>
