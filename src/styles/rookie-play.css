@@ -169,15 +169,6 @@
 .rookie-replay-teams .team-identity { align-items: center; }
 .rookie-replay p { font-weight: 700; }
 .rookie-replay small { color: var(--rookie-muted); }
-.rookie-learning a {
-  display: grid;
-  gap: .5rem;
-  padding: 1.25rem;
-  color: var(--rookie-ink);
-}
-.rookie-learning a:nth-child(2) { background: #e8edff; }
-.rookie-learning a:nth-child(3) { background: #e0f5ed; }
-.rookie-learning span { color: var(--rookie-muted); font-size: .85rem; }
 
 .rookie-watch {
   grid-template-columns: minmax(0, 1fr) minmax(15rem, 19.5rem);

@@ -11,36 +11,41 @@
 .replay-team img { width: 3.5rem; height: 3.5rem; object-fit: contain; }
 .rookie-replay .replay-score { align-self: center; font-size: 1.3rem; }
 
-.rookie-home .rookie-learning {
-  --learning-active-scale: 1.3333;
-  --learning-inactive-scale: .6667;
-  padding-block: .85rem;
-}
-
-.rookie-home .rookie-learning .rookie-card {
-  position: relative;
+.rookie-home .rookie-learning > a {
+  display: block;
+  height: 100%;
+  padding: 0;
+  border-radius: var(--rookie-radius);
   text-decoration: none;
-  transition: transform 160ms ease, filter 160ms ease;
 }
 
-.rookie-home .rookie-learning .rookie-card:is(:hover, :focus-visible) {
-  text-decoration: none;
-  transform: scale(var(--learning-active-scale));
-  z-index: 1;
-  filter: brightness(1.04);
+.rookie-home .learning-card {
+  display: grid;
+  align-content: center;
+  min-height: 100%;
+  pointer-events: none;
+  padding: 1.25rem;
+  color: var(--rookie-ink);
+  transition: opacity 220ms ease, filter 220ms ease, transform 220ms ease,
+    border-color 220ms ease, box-shadow 220ms ease;
 }
 
-.rookie-learning:has(.rookie-card:is(:hover, :focus-visible)) .rookie-card:not(:hover, :focus-visible) {
-  transform: scale(var(--learning-inactive-scale));
-  filter: brightness(.87);
+.rookie-home .rookie-learning > a:nth-child(2) .learning-card { background: #e8edff; }
+.rookie-home .rookie-learning > a:nth-child(3) .learning-card { background: #e0f5ed; }
+
+.rookie-home .rookie-learning[data-active="true"] > a[data-focused="false"] .learning-card {
+  opacity: .48;
+  filter: blur(.8px) saturate(.65);
+  transform: scale(.96);
 }
 
-@media (hover: hover) {
-  .rookie-home .rookie-learning .rookie-card:first-child { transform-origin: left center; }
-  .rookie-home .rookie-learning .rookie-card:last-child { transform-origin: right center; }
+.rookie-home .rookie-learning > a[data-focused="true"] .learning-card {
+  border-color: var(--rookie-blue);
+  box-shadow: 0 .55rem 1.25rem #254ac133;
+  transform: translateY(-.2rem) scale(1.035);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rookie-home .rookie-learning .rookie-card { transition: none; }
-  .rookie-home .rookie-learning:has(.rookie-card:is(:hover, :focus-visible)) .rookie-card { transform: none; }
+  .rookie-home .rookie-learning > a .learning-card { transition: none; }
+  .rookie-home .rookie-learning[data-active] > a[data-focused] .learning-card { transform: none; }
 }
