@@ -1,3 +1,5 @@
+import QuizPeriodPicker from './QuizPeriodPicker'
+import type { QuizPeriod } from './quizPeriod'
 import { Link } from 'react-router-dom'
 import type { QuizFeedback } from '../../services/quizService'
 import type { QuizQuestion } from '../../types/quiz'
@@ -11,20 +13,23 @@ interface Props {
   index: number
   busy: boolean
   error: string
+  period: QuizPeriod
+  onPeriodChange: (period: QuizPeriod) => void
   onLoad: () => void
   onAnswer: () => void
   onSelect: (choice: string) => void
   onMove: (index: number) => void
 }
 
-export function QuizQuestionPanel({ questions, item, result, selected, correctCount, index, busy, error, onLoad, onAnswer, onSelect, onMove }: Props) {
+export function QuizQuestionPanel({ questions, item, result, selected, correctCount, index, busy, error, period, onPeriodChange, onLoad, onAnswer, onSelect, onMove }: Props) {
   return (
     <section className="quiz-question" aria-label="퀴즈" aria-live="polite" aria-busy={busy}>
       {!questions.length ? (
         <div className="quiz-intro">
-          <p className="eyebrow">야구 규칙을 복습해요</p>
           <h1>학습 퀴즈를 풀어보세요</h1>
-          <button disabled={busy} onClick={onLoad}>{busy ? '문제를 불러오는 중…' : '퀴즈 불러오기'}</button>
+          <div className="quiz-load-actions"><button disabled={busy} onClick={onLoad}>{busy ? '문제를 불러오는 중…' : '퀴즈 불러오기'}</button>
+            <QuizPeriodPicker period={period} onChange={onPeriodChange} disabled={busy} />
+          </div>
         </div>
       ) : item ? (
         <>
