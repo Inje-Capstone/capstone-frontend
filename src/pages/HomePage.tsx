@@ -13,10 +13,21 @@ import { useResource } from '../hooks/useResource'
 import { listGames } from '../services/gameService'
 import { useProgress } from '../state/ProgressContext'
 
-// The game list reports scores in away:home order.
-function replayScores(scoreText: string | null) {
-  const match = scoreText?.match(/^\s*(\d+)\s*:\s*(\d+)\s*$/)
-  return match ? { away: match[1], home: match[2] } : null
+function replayScores(scoreText: string | null, awayTeam: string, homeTeam: string) {
+  const match = scoreText?.match(/^\s*(.*?)\s*(\d+)\s*:\s*(\d+)\s*(.*?)\s*$/)
+  if (!match) return null
+
+  const [, leftTeam, leftScore, rightScore, rightTeam] = match
+  if (!leftTeam && !rightTeam) return { away: leftScore, home: rightScore }
+
+  const teamKey = (name: string) => teamForGameName(name)?.code ?? name.trim().toUpperCase()
+  const left = teamKey(leftTeam)
+  const right = teamKey(rightTeam)
+  const away = teamKey(awayTeam)
+  const home = teamKey(homeTeam)
+  if (left === away && right === home) return { away: leftScore, home: rightScore }
+  if (left === home && right === away) return { away: rightScore, home: leftScore }
+  return null
 }
 
 export default function HomePage() {
@@ -66,21 +77,21 @@ export default function HomePage() {
       <ResourceState {...games} />
       {games.data?.length === 0 && <p className="muted">아직 등록된 경기가 없어요.</p>}
       <ul className="rookie-replay-list">{visible.map(game => {
-        const scores = replayScores(game.score_text)
+        const scores = replayScores(game.score_text, game.away_team, game.home_team)
         const sides = [
           { side: 'away', name: game.away_team, score: scores?.away },
           { side: 'home', name: game.home_team, score: scores?.home },
         ]
         return <li key={game.id} className="rookie-card rookie-replay">
           <div className="rookie-replay-teams">
+            <span className="replay-versus" aria-hidden="true">vs</span>
             {sides.map(({ side, name, score }) => (
-              <div className="replay-team" key={side}>
+              <div className={`replay-team replay-team-${side}`} key={side}>
                 <TeamIdentity team={teamForGameName(name)?.code ?? null} name={name} />
                 {score !== undefined && <strong className="replay-score">{score}</strong>}
               </div>
             ))}
           </div>
-          {!scores && game.score_text && <p className="replay-score">{game.score_text}</p>}
           {game.playback && <Link to={watchGamePath(game)} className="button secondary-button small-button"
             aria-label={game.away_team + ' 대 ' + game.home_team + ' 경기 보기'}>경기 보기 ↗</Link>}
         </li>
