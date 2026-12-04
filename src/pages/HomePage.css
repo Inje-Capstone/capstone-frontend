@@ -1,0 +1,29 @@
+.rookie-home .rookie-replay-teams {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.replay-team { display: grid; place-items: center; }
+.replay-team img { width: 3.5rem; height: 3.5rem; object-fit: contain; }
+.rookie-replay .replay-score { align-self: center; font-size: 1.3rem; }
+.rookie-replay .replay-details { font-weight: 700; }
+
+.rookie-home .rookie-learning .rookie-card {
+  text-decoration: none;
+  transition: transform 160ms ease, filter 160ms ease;
+}
+
+.rookie-home .rookie-learning .rookie-card:is(:hover, :focus-visible) {
+  text-decoration: none;
+  transform: scale(1.025);
+  filter: brightness(1.04);
+}
+
+.rookie-learning:has(.rookie-card:is(:hover, :focus-visible)) .rookie-card:not(:hover, :focus-visible) {
+  filter: brightness(.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rookie-home .rookie-learning .rookie-card { transition: none; }
+  .rookie-home .rookie-learning .rookie-card:is(:hover, :focus-visible) { transform: none; }
+}
