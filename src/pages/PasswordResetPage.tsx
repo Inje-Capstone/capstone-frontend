@@ -1,4 +1,6 @@
-import { validateEmail, validateNewPassword } from '../auth/validateCredentials'
+import { useCredentialHint } from '../auth/useCredentialHint'
+import CredentialHint from '../components/CredentialHint'
+import { validateEmail, validateNewPassword, validatePassword } from '../auth/validateCredentials'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ApiError, getErrorMessage } from '../api/apiClient'
@@ -15,6 +17,7 @@ export default function PasswordResetPage() {
  const [complete, setComplete] = useState(false)
  const [notice, setNotice] = useState('')
  const [error, setError] = useState('')
+ const fieldHint = useCredentialHint()
 
  useEffect(() => {
   if (!searchParams.has('token')) return
@@ -32,9 +35,10 @@ export default function PasswordResetPage() {
   setError('')
   setNotice('')
 
+  fieldHint.clear()
   const validation = token === null ? validateEmail(email) : validateNewPassword(password, confirmation)
   if (validation) {
-   setError(validation)
+   fieldHint.show(event.currentTarget, token === null ? 'email' : validatePassword(password) ? 'password' : 'confirmation', validation)
    return
   }
 
@@ -70,7 +74,7 @@ export default function PasswordResetPage() {
        {token === null
         ? <Link className="auth-back" to="/login" aria-label="로그인으로 돌아가기">←</Link>
         : <button type="button" className="auth-back" aria-label="비밀번호 재설정으로 돌아가기"
-          disabled={busy} onClick={() => { setToken(null); setPassword(''); setConfirmation(''); setError('') }}>←</button>}
+          disabled={busy} onClick={() => { setToken(null); setPassword(''); setConfirmation(''); setError(''); fieldHint.clear() }}>←</button>}
        <header className="login-heading">
         <h1 className="small-title">비밀번호 재설정</h1>
         {!complete && (
@@ -81,11 +85,11 @@ export default function PasswordResetPage() {
        {invalidLink && <p className="login-error" role="alert">유효하지 않은 재설정 링크예요.</p>}
 
        {!complete && !invalidLink && (
-           <form className="login-form" noValidate data-form-hints="off" onSubmit={submit}>
+           <form className="login-form" noValidate data-form-hints="off" onInput={fieldHint.clear} onSubmit={submit}>
             {token === null ? (
                 <>
                  <input
-                    type="email" aria-label="이메일" placeholder="이메일"
+                    name="email" type="email" aria-label="이메일" placeholder="이메일"
                     data-form-hints="off" autoComplete="email" maxLength={254} required
                     value={email}
                     onChange={event => {
@@ -98,12 +102,12 @@ export default function PasswordResetPage() {
             ) : (
                 <>
                  <input
-                     type="password" aria-label="새 비밀번호" placeholder="새 비밀번호 (8~20자)"
+                     name="password" type="password" aria-label="새 비밀번호" placeholder="새 비밀번호 (8~20자)"
                      autoComplete="new-password" minLength={8} maxLength={20} required
                      value={password} onChange={e => { setPassword(e.target.value); setError('') }}
                  />
                  <input
-                     type="password" aria-label="새 비밀번호 확인" placeholder="새 비밀번호 확인"
+                     name="confirmation" type="password" aria-label="새 비밀번호 확인" placeholder="새 비밀번호 확인"
                      autoComplete="new-password" minLength={8} maxLength={20} required
                      value={confirmation} onChange={e => { setConfirmation(e.target.value); setError('') }}
                  />
@@ -115,6 +119,7 @@ export default function PasswordResetPage() {
            </form>
        )}
 
+       {fieldHint.hint && <CredentialHint {...fieldHint.hint} />}
        {error && <p className="login-error" role="alert">{error}</p>}
        {notice && <p className="inline-notice" role="status">{notice}</p>}
        <Link className="center-link auth-return" to="/login"> 로그인으로 돌아가기</Link>

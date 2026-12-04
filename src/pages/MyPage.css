@@ -16,3 +16,8 @@
   background: #dce7ff;
   border-color: #668be8;
 }
+
+.profile-heading { align-items: end; }
+.profile-heading > div:last-child { height: 3.5rem; display: flex; flex-direction: column; justify-content: center; }
+.rookie-app .settings-list .withdrawal-link { color: #777f8e; }
+.rookie-app .profile-team-modal .team-grid .team-option.selected { background: #e8edff; border: 1px solid var(--rookie-blue); box-shadow: none; }

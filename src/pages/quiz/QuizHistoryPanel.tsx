@@ -39,10 +39,9 @@ export function QuizHistoryPanel({ attempts, summary, filter, onFilterChange, on
       <div className="quiz-attempt-list" aria-live="polite" aria-busy={attempts.loading}>
         <ResourceState {...attempts} />
         {attempts.data?.length === 0 && <p className="muted small">{filter === 'all' ? '아직 풀이 기록이 없어요.' : filter === 'correct' ? '정답 기록이 없어요.' : '오답 기록이 없어요.'}</p>}
-        {ordered?.map((attempt, index) => <QuizAttemptEntry
+        {ordered?.slice(0, 10).map((attempt, index) => <QuizAttemptEntry
           key={attempt.attemptId ?? `${attempt.questionId}-${attempt.submittedAt}-${index}`} attempt={attempt} />)}
       </div>
-      <p className="muted small quiz-history-note">시각은 서버 기록 기준입니다.</p>
       <button className="secondary-button small-button" disabled={attempts.loading || summary.loading} onClick={onRefresh}>기록 새로고침</button>
     </aside>
   )

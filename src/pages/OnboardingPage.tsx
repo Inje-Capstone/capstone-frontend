@@ -57,6 +57,8 @@ export default function OnboardingPage() {
     <ResourceState {...questions}/>
     {current&&<><h2 className="question-title">{current.question}</h2><div className="answer-options">{options?.map(option=><button className={'option '+(answers[current.questionId]===option.optionId?'selected':'')} aria-pressed={answers[current.questionId]===option.optionId} key={option.optionId} onClick={()=>setAnswers({...answers,[current.questionId]:option.optionId})}>{option.text}</button>)}</div>
      <div className="row wizard-buttons">
+      <button type="button" className="secondary-button" disabled={busy || question === 0}
+       onClick={() => { setError(''); setQuestion(question - 1) }}>이전</button>
       <button disabled={busy||answers[current.questionId]===undefined} onClick={()=>question<lastQuestion?setQuestion(question+1):void action(async()=>{
        const responses = questions.data!.map(q => ({ questionId: q.questionId, optionId: answers[q.questionId] }))
        if (responses.some(answer => answer.optionId === undefined)) {
@@ -67,11 +69,11 @@ export default function OnboardingPage() {
        setResult(response);setStatus({...status,diagnosisCompleted:true,learningLevel:response.learningLevel,diagnosisScore:response.correctCount});setStep('result')
       })}>{question<lastQuestion?'다음':'결과 보기'}</button></div></>}
    </>}
-   {step==='result'&&result&&<><p className="eyebrow">수준 진단 결과</p><h1 id="onboarding-title">{levels.find(l=>l.code===result.learningLevel)?.displayName} 야구 팬이에요!</h1><div className="diagnosis-score">{result.correctCount}<span> / {result.totalCount}</span></div><p>지금 수준에 맞춰 야구를 설명해드릴게요.</p><p className="muted small">수준은 나중에 마이페이지에서 바꿀 수 있어요.</p><button disabled={busy} onClick={()=>{if(shouldAskTeam(result.learningLevel))setStep('team');else void action(async()=>{await chooseTeam('NONE');await completeOnboarding();await refreshSession()})}}>{shouldAskTeam(result.learningLevel)?'응원팀 선택하기':'시작하기 → 홈'}</button><button className="text-button" onClick={()=>{setQuestion(0);setStep('diagnosis')}}>다시 풀어보기</button></>}
+   {step==='result'&&result&&<><p className="eyebrow">수준 진단 결과</p><h1 id="onboarding-title">{levels.find(l=>l.code===result.learningLevel)?.displayName} 야구 팬이에요!</h1><div className="diagnosis-score">{result.correctCount}<span> / {result.totalCount}</span></div><p>지금 수준에 맞춰 야구를 설명해드릴게요.</p><p className="muted small">수준은 나중에 마이페이지에서 바꿀 수 있어요.</p><button disabled={busy} onClick={()=>{if(shouldAskTeam(result.learningLevel))setStep('team');else void action(async()=>{await chooseTeam('NONE');await completeOnboarding();await refreshSession()})}}>{shouldAskTeam(result.learningLevel)?'응원팀 선택하기':'시작하기'}</button><button className="text-button" onClick={()=>{setQuestion(0);setStep('diagnosis')}}>다시 풀어보기</button></>}
    {step==='team'&&<><p className="eyebrow">마지막 단계</p><h1 id="onboarding-title">응원하는 팀이 있나요?</h1><ResourceState {...teamOptions}/>
     <div className="team-grid">{teamOptions.data?.filter(t=>t.code!=='NONE').map(t=><button key={t.code} className={'team-option '+(team===t.code?'selected':'')} aria-pressed={team===t.code} disabled={busy} onClick={()=>setTeam(t.code)}><TeamIdentity team={t.code} name={t.displayName}/></button>)}</div>
     <button className={'option '+(team==='NONE'?'selected':'')} aria-pressed={team==='NONE'} onClick={()=>setTeam('NONE')}>아직 없어요</button>
-    <div className="row wizard-buttons"><button disabled={!team||busy} onClick={()=>void action(async()=>{await chooseTeam(team!);await completeOnboarding();await refreshSession()})}>{busy?'저장 중…':'시작하기 → 홈'}</button></div></>}
+    <div className="row wizard-buttons"><button disabled={!team||busy} onClick={()=>void action(async()=>{await chooseTeam(team!);await completeOnboarding();await refreshSession()})}>{busy?'저장 중…':'시작하기'}</button></div></>}
    {error&&<p className="login-error" role="alert">{error}</p>}
   </section>
   {termsDetail&&<Modal title={termsDetail} onClose={()=>setTermsDetail('')}><p>정식 약관 본문은 아직 제공되지 않았습니다. 이 화면은 동의 흐름을 확인하기 위한 화면이며, 공개 서비스 전 확정된 약관으로 교체해야 합니다.</p><button onClick={()=>setTermsDetail('')}>확인</button></Modal>}

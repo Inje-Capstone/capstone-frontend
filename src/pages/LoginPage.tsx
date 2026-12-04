@@ -1,3 +1,5 @@
+import { useCredentialHint } from '../auth/useCredentialHint'
+import CredentialHint from '../components/CredentialHint'
 import { validateEmail } from '../auth/validateCredentials'
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -18,6 +20,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+ const fieldHint = useCredentialHint()
   const [submitting, setSubmitting] = useState(false)
   const inFlight = useRef(false)
   const resumed = state.status==='authenticated' ? reconnectDestination() : '/'
@@ -30,9 +33,11 @@ export default function LoginPage() {
     event.preventDefault()
     if (inFlight.current) return
     setError('')
-    const validation = validateEmail(email) || (!password ? '비밀번호를 입력해 주세요.' : '')
+    fieldHint.clear()
+    const emailError = validateEmail(email)
+    const validation = emailError || (!password ? '비밀번호를 입력해 주세요.' : '')
     if (validation) {
-      setError(validation)
+      fieldHint.show(event.currentTarget, emailError ? 'email' : 'password', validation)
       return
     }
     inFlight.current = true
@@ -54,7 +59,7 @@ export default function LoginPage() {
         <h1 id="login-title" className="wordmark">L<span>OO</span>KIE</h1>
       </header>
       {state.expired && <p className="login-notice" role="status">로그인이 만료되었어요. 다시 로그인해주세요.</p>}
-      <form className="login-form" noValidate data-form-hints="off" onSubmit={submit} aria-busy={submitting}>
+      <form className="login-form" noValidate data-form-hints="off" onInput={fieldHint.clear} onSubmit={submit} aria-busy={submitting}>
         <label className="sr-only" htmlFor="email">이메일</label>
         <input id="email" name="email" type="email" autoComplete="username" placeholder="이메일"
           aria-required="true" value={email} disabled={submitting} aria-describedby={error ? 'login-error' : undefined}
@@ -66,6 +71,7 @@ export default function LoginPage() {
         {error && <p id="login-error" className="login-error" role="alert">{error}</p>}
         <button className="login-submit" type="submit" disabled={submitting}>{submitting ? '로그인 중…' : '로그인'}</button>
       </form>
+ {fieldHint.hint && <CredentialHint {...fieldHint.hint} />}
       <div className="login-links">
         <Link to="/signup">회원가입</Link>
         <Link to="/password-reset">비밀번호 재설정</Link>
