@@ -251,7 +251,7 @@
 .rookie-kbo-panel .team-emblem, .rookie-kbo-panel .team-emblem img { width: 2.65rem; height: 2.15rem; }
 .rookie-kbo-panel .team-name { color: var(--rookie-ink); font-size: .95rem; white-space: nowrap; }
 .rookie-table .favorite-club { background: #e7edff; }
-.rookie-favorite-label { margin-left: .5rem; font-size: .7rem; color: var(--rookie-muted); }
+.rookie-favorite-star { margin-left: .5rem; color: #e0a600; font-size: 1rem; }
 .rookie-team-stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(9rem,1fr)); gap: .65rem; }
 .rookie-team-stats div { padding: 1rem; background: var(--rookie-bg); border-radius: .9rem; }
 .rookie-team-stats dd { margin: .3rem 0 0; font-size: 1.1rem; font-weight: 800; }
@@ -261,10 +261,9 @@
 .rookie-profile-editor { display: grid; gap: .8rem; }
 .rookie-photo-preview { display: flex; align-items: center; justify-content: center; gap: 1rem; }
 .rookie-app .quiz-layout {
-  grid-template-columns: minmax(0, 8fr) minmax(12rem, 2fr);
+  grid-template-columns: var(--layout-quiz-columns);
   transition: grid-template-columns .25s ease;
 }
-.rookie-app .quiz-layout.history-expanded { grid-template-columns: minmax(0, 6fr) minmax(15rem, 4fr); }
 .rookie-app .quiz-history { max-width: none; padding: .9rem; }
 .rookie-app .quiz-attempt summary { cursor: pointer; }
 .rookie-app .quiz-attempt summary span { margin-left: .4rem; }

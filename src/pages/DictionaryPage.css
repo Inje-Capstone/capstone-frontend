@@ -1,0 +1,20 @@
+.dictionary-layout .search-box:focus-within { outline: 2px solid #315bdc; outline-offset: 1px; }
+.dictionary-layout .search-box input:focus { outline: none; box-shadow: none; }
+.dictionary-layout .dictionary-search-icon {
+  position: relative;
+  flex: 0 0 .85rem;
+  height: .85rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+.dictionary-search-icon::after {
+  content: '';
+  position: absolute;
+  width: .4rem;
+  height: 2px;
+  background: currentColor;
+  right: -.32rem;
+  bottom: -.12rem;
+  transform: rotate(45deg);
+}
+.dictionary-layout .term-list .term-row { border-radius: 0; }

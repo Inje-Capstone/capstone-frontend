@@ -536,7 +536,7 @@
 }
 
 /* 용어 사전 아래 보상 띠의 루키 */
-.reward-field .reward-lookie { flex: none; width: 4.4rem; margin-top: -.4rem; }
+
 
 @media (prefers-reduced-motion: reduce) {
   /* 배경성 자동 움직임(평소 숨쉬기·깜빡임·자동 순찰)은 끄되,
