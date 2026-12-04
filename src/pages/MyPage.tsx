@@ -55,9 +55,9 @@ export default function MyPage() {
  return <main className="page profile-page"><div className="profile-content"><ResourceState {...profile}/>
  {user&&<><header className="profile-heading">
    <div className="profile-photo-actions">
+    <ProfileAvatar team={user.supportedTeam} large image={progress.profilePhoto ? {src: progress.profilePhoto, alt: '프로필 사진'} : null}/>
     <button type="button" className="icon-button profile-photo-edit" aria-label="프로필 사진 변경"
       onClick={() => { setPhotoPreview(''); open('photo') }}><PencilIcon /></button>
-    <ProfileAvatar team={user.supportedTeam} large image={progress.profilePhoto ? {src: progress.profilePhoto, alt: '프로필 사진'} : null}/>
    </div>
    <div>
     <div className="profile-name"><strong>{user.nickname}</strong>
