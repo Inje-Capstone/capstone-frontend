@@ -1,3 +1,4 @@
+import HomeLearningLinks from '../components/HomeLearningLinks'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { getLoadout } from '../api/shopApi'
@@ -102,11 +103,7 @@ export default function HomePage() {
 
     <section className="rookie-home-section" aria-labelledby="learning-title">
       <h2 id="learning-title">보는 재미에서, 아는 재미로.</h2>
-      <div className="rookie-learning">
-        <Link to="/quiz" className="rookie-card"><strong>오늘의 야구 퀴즈 ↗</strong></Link>
-        <Link to="/dictionary" className="rookie-card"><strong>모르는 단어 찾기 ↗</strong></Link>
-        <Link to="/kbo" className="rookie-card"><strong>우리 팀 더 알아보기 ↗</strong></Link>
-      </div>
+      <HomeLearningLinks />
     </section>
 
   </main>
