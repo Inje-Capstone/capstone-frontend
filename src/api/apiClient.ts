@@ -49,7 +49,7 @@ export async function apiRequest<T>(
   const token = auth ? getAccessToken() : null
   const headers = new Headers(requestOptions.headers)
 
-  if (requestOptions.body != null && !headers.has('Content-Type')) {
+  if (requestOptions.body != null && !(requestOptions.body instanceof FormData) && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json')
   }
   if (token) {

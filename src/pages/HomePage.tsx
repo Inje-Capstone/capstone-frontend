@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { getLoadout } from '../api/shopApi'
 import { useAuth } from '../auth/AuthContext'
 import ResourceState from '../components/ResourceState'
+import TicketSubmission from '../components/TicketSubmission'
 import LockerRoom from '../components/LockerRoom'
 import TeamIdentity from '../components/TeamIdentity'
 import { teamForGameName } from '../data/kbo'
@@ -47,13 +48,14 @@ export default function HomePage() {
 
       <aside className="rookie-coach" aria-label="나의 루키 라커룸">
         <LockerRoom outfit={outfit.data?.equipped} label="나의 루키 라커룸" />
+        <TicketSubmission />
       </aside>
     </div>
 
     <section id="replays" className="rookie-home-section" aria-labelledby="replays-title">
       <div className="rookie-section-heading">
         <h2 id="replays-title">지난 경기, 다시 보기</h2>
-        <Link className="button secondary-button small-button" to="/mypage">응원팀 변경 ↗</Link>
+
       </div>
       <ResourceState {...games} />
       {games.data?.length === 0 && <p className="muted">아직 등록된 경기가 없어요.</p>}
