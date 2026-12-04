@@ -1,3 +1,6 @@
+import PointBalance from '../components/PointBalance'
+import ShopFilter from './shop/ShopFilter'
+import { teams } from '../data/choices'
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
@@ -21,8 +24,10 @@ export default function ShopPage() {
   const resource = useResource(getShop)
   // Mutations update only the snapshot displayed by the request that initiated them.
   const [update, setUpdate] = useState<{ source: ShopState; result: ShopState } | null>(null)
-  const [filter, setFilter] = useState<ShopSlot | 'ALL' | 'OWNED'>('ALL')
-  const [preview, setPreview] = useState<ShopItem | null>(null)
+  const [slots, setSlots] = useState<ShopSlot[]>([])
+  const [clubs, setClubs] = useState<string[]>([])
+  const [ownedOnly, setOwnedOnly] = useState(false)
+  const [preview, setPreview] = useState<Outfit>({})
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
@@ -33,7 +38,7 @@ export default function ShopPage() {
 
   const shop = update && update.source === resource.data ? update.result : resource.data
   const equipped = shop?.loadout.equipped ?? {}
-  const shown: Outfit = preview ? { ...equipped, [preview.slot]: preview } : equipped
+  const shown: Outfit = { ...equipped, ...preview }
 
   useEffect(() => {
     mountedRef.current = true
@@ -54,7 +59,7 @@ export default function ShopPage() {
     }, 540)
   }
 
-  async function change(work: () => Promise<ShopState>, message: string) {
+  async function change(work: () => Promise<ShopState>, message: string, changedSlot?: ShopSlot) {
     if (busy || !resource.data) return
     const source = resource.data
     setBusy(true)
@@ -64,7 +69,11 @@ export default function ShopPage() {
       const result = await work()
       if (!mountedRef.current) return
       setUpdate({ source, result })
-      setPreview(null)
+      if (changedSlot) setPreview(current => {
+        const next = { ...current }
+        delete next[changedSlot]
+        return next
+      })
       setNotice(message)
       triggerTryOnHop()
     } catch (err) {
@@ -86,16 +95,23 @@ export default function ShopPage() {
           ...product, equipped: loadout.equipped[product.item.slot]?.code === product.item.code,
         })),
       }
-    }, item ? `${item.name} 착용 완료! 홈에서도 확인할 수 있어요.` : `${slotLabels[slot]} 착용을 해제했어요.`)
+    }, item ? `${item.name} 착용 완료! 홈에서도 확인할 수 있어요.` : `${slotLabels[slot]} 착용을 해제했어요.`, slot)
   }
 
   function handlePreview(item: ShopItem) {
-    setPreview(item)
+    setPreview(current => {
+      const next = { ...current }
+      if (next[item.slot]?.code === item.code) delete next[item.slot]
+      else next[item.slot] = item
+      return next
+    })
     triggerTryOnHop()
   }
 
   const products = shop?.items.filter(({ item, owned }) =>
-    filter === 'ALL' || (filter === 'OWNED' ? owned : item.slot === filter),
+    (!ownedOnly || owned) &&
+    (slots.length === 0 || slots.includes(item.slot)) &&
+    (clubs.length === 0 || clubs.some(code => code === itemVisualOf(item).code)),
   ) ?? []
 
   return (
@@ -105,7 +121,11 @@ export default function ShopPage() {
           <h1>루키 꾸미기</h1>
           <p>구단별 시그니처 모자와 유니폼을 모아 나만의 루키를 꾸며요.</p>
         </div>
-        {shop && <strong className="rookie-shop-balance">보유 포인트 {shop.balance.toLocaleString('ko-KR')}P</strong>}
+        {shop && <div className="shop-wallet">
+          <PointBalance balance={shop.balance} />
+          <button type="button" className="secondary-button shop-locker" aria-pressed={ownedOnly}
+            onClick={() => setOwnedOnly(value => !value)}>보관함</button>
+        </div>}
       </header>
       <ResourceState {...resource} />
       {shop && (
@@ -122,15 +142,6 @@ export default function ShopPage() {
                 label="루키 캐릭터 착용 모습"
               />
             </div>
-            <span className="sr-only" role="status">{preview ? `${preview.name} 미리보기 중` : ''}</span>
-            {preview && (
-              <div className="rookie-shop-preview">
-                <span>{preview.name} 미리보기</span>
-                <button type="button" className="secondary-button small-button" onClick={() => setPreview(null)}>
-                  미리보기 닫기
-                </button>
-              </div>
-            )}
             <ul className="rookie-shop-outfit">
               {shopSlots.map(slot => {
                 const item = equipped[slot]
@@ -169,19 +180,13 @@ export default function ShopPage() {
           </section>
 
           <section className="rookie-shop-products" aria-labelledby="shop-items-title">
-            <h2 id="shop-items-title">아이템</h2>
-            <div className="rookie-shop-filters" role="group" aria-label="아이템 분류">
-              {(['ALL', ...shopSlots, 'OWNED'] as const).map(key => (
-                <button
-                  key={key}
-                  type="button"
-                  className="secondary-button small-button"
-                  aria-pressed={filter === key}
-                  onClick={() => setFilter(key)}
-                >
-                  {key === 'ALL' ? '전체' : key === 'OWNED' ? '보유함' : slotLabels[key]}
-                </button>
-              ))}
+            <div className="rookie-shop-filters" id="shop-items-title">
+              <ShopFilter label="아이템" value={slots} onApply={setSlots}
+                options={shopSlots.map(slot => ({ value: slot, label: slotLabels[slot] }))} />
+              <ShopFilter label="구단" value={clubs} onApply={setClubs} allLast
+                options={teams.filter(team => team.code !== 'NONE').map(team => ({
+                  value: team.code, label: team.displayName, image: teamEmblems[team.code],
+                }))} />
             </div>
             {notice && <p className="inline-notice" role="status">{notice}</p>}
             {error && <p className="login-error" role="alert">{error}</p>}
@@ -191,7 +196,7 @@ export default function ShopPage() {
               {products.map(({ item, owned, equipped: wearing }) => {
                 const visual = itemVisualOf(item)
                 const emblem = visual.code ? teamEmblems[visual.code] : undefined
-                const isPreviewing = preview?.code === item.code
+                const isPreviewing = preview[item.slot]?.code === item.code
                 const canAfford = shop.balance >= item.price
                 const cardStyle = {
                   '--team-primary': visual.primary,
@@ -220,16 +225,14 @@ export default function ShopPage() {
                         )}
                         <span>{visual.shortName}</span>
                       </span>
-                      <span className={`rookie-shop-status${wearing ? ' wearing' : owned ? ' owned' : ''}`}>
-                        {wearing ? '착용 중' : owned ? '보유함' : `${item.price.toLocaleString('ko-KR')}P`}
-                      </span>
+
                     </div>
 
                     <button
                       type="button"
                       className={`rookie-shop-stage slot-${item.slot.toLowerCase()}`}
                       onClick={() => handlePreview(item)}
-                      aria-label={`${item.name} 크게 미리보기`}
+                      aria-label={`${item.name} 크게 입어보기`}
                     >
                       <RookieMascot
                         className="rookie-shop-thumbnail"
@@ -239,7 +242,7 @@ export default function ShopPage() {
                     </button>
 
                     <div className="rookie-shop-meta">
-                      <h3>{item.name}</h3>
+                      <div className="shop-price-row"><h3>{item.name}</h3><span className="rookie-shop-status">{item.price.toLocaleString('ko-KR')}P</span></div>
                       <p className="rookie-shop-motif">{visual.motif}</p>
                     </div>
 
@@ -249,18 +252,19 @@ export default function ShopPage() {
                         className="secondary-button small-button"
                         aria-pressed={isPreviewing}
                         onClick={() => handlePreview(item)}
-                        aria-label={isPreviewing ? `${item.name} 미리보기 중` : `${item.name} 미리보기`}
+                        aria-label={isPreviewing ? `${item.name} 벗어놓기` : `${item.name} 입어보기`}
                       >
-                        {isPreviewing ? '미리보기 중' : '미리보기'}
+                        {isPreviewing ? '벗어놓기' : '입어보기'}
                       </button>
                       {owned ? (
                         <button
                           type="button"
-                          disabled={busy || wearing}
-                          aria-label={wearing ? `${item.name} 착용 중` : `${item.name} 착용`}
-                          onClick={() => void changeSlot(item.slot, item)}
+                          disabled={busy}
+                          className={wearing ? 'shop-unequip' : undefined}
+                          aria-label={wearing ? `${item.name} 해제` : `${item.name} 착용`}
+                          onClick={() => void changeSlot(item.slot, wearing ? null : item)}
                         >
-                          {wearing ? '착용 중' : '착용'}
+                          {wearing ? '해제' : '착용'}
                         </button>
                       ) : (
                         <button
@@ -268,7 +272,11 @@ export default function ShopPage() {
                           disabled={busy || !canAfford}
                           aria-label={canAfford ? `${item.name} 구매` : `${item.name} 포인트 부족`}
                           onClick={() => void change(
-                            () => purchaseItem(item.code),
+                            async () => {
+                              const result = await purchaseItem(item.code)
+                              window.dispatchEvent(new Event('lookie:shop-purchase'))
+                              return result
+                            },
                             `${item.name}을 구매했어요. 착용 버튼으로 루키에게 입혀 보세요.`,
                           )}
                         >

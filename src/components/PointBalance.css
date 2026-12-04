@@ -1,0 +1,21 @@
+.point-balance {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .3rem .65rem;
+  border-radius: .5rem;
+  background: #fff0bf;
+  color: #624910;
+  white-space: nowrap;
+}
+.point-coin {
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  clip-path: polygon(25% 0, 75% 0, 75% 12%, 88% 12%, 88% 25%, 100% 25%, 100% 75%, 88% 75%, 88% 88%, 75% 88%, 75% 100%, 25% 100%, 25% 88%, 12% 88%, 12% 75%, 0 75%, 0 25%, 12% 25%, 12% 12%, 25% 12%);
+  background: #ffd24b;
+  box-shadow: inset 0 0 0 2px #d49021;
+  font: bold .85rem monospace;
+}
+.app-nav .wordmark:hover { text-decoration: none; }

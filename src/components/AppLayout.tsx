@@ -1,3 +1,6 @@
+import PointBalance from './PointBalance'
+import { getShop } from '../api/shopApi'
+import { useResource } from '../hooks/useResource'
 import { useEffect } from 'react'
 import { clearReconnect } from '../state/reconnect'
 import { Link,NavLink,Outlet,useLocation } from 'react-router-dom'
@@ -10,6 +13,13 @@ function Layout() {
  const {progress,storageWarning}=useProgress()
  const {state}=useAuth()
  const location=useLocation()
+ const shop = useResource(getShop)
+ const retryShop = shop.retry
+ useEffect(() => {
+   const refresh = () => retryShop()
+   window.addEventListener('lookie:shop-purchase', refresh)
+   return () => window.removeEventListener('lookie:shop-purchase', refresh)
+ }, [retryShop])
  useEffect(()=>{clearReconnect()},[location.pathname,location.search])
  return <div className="rookie-app">
   {storageWarning&&<p className="storage-warning" role="status">브라우저 저장 공간을 사용할 수 없어 새로고침하면 기록이 사라질 수 있어요.</p>}
@@ -21,7 +31,7 @@ function Layout() {
     {[['/dictionary','용어 사전'],['/quiz','퀴즈'],['/kbo','KBO 정보'],['/shop','상점']].map(([to,label])=>
       <NavLink key={to} to={to}>{label}</NavLink>)}
    </nav>
-   <div className="nav-right"><NavLink to="/mypage" className="profile-link">
+   <div className="nav-right">{shop.data && <PointBalance balance={shop.data.balance} />}<NavLink to="/mypage" className="profile-link">
     <ProfileAvatar team={state.status==='authenticated'?state.onboarding.supportedTeam:null}
       image={progress.profilePhoto ? { src: progress.profilePhoto, alt: '프로필 사진' } : null}/><span>마이페이지</span>
    </NavLink></div>
