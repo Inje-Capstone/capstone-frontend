@@ -1,0 +1,19 @@
+.ticket-entry { border: 2px dashed currentColor; border-radius: .4rem; margin: .5rem auto; display: block; }
+.ticket-dialog { width: min(26rem, 92vw); padding: 1.5rem; border: 0; border-radius: 1rem; }
+.ticket-dialog::backdrop { background: #172b4c77; }
+.ticket-dialog .ticket-upload {
+  display: grid;
+  place-items: center;
+  width: 6rem;
+  height: 6rem;
+  margin: 1.5rem auto .75rem;
+  padding: 0;
+  border: 2px dashed #668be8;
+  border-radius: 1rem;
+  background: #f3f6fe;
+  color: #254ac1;
+}
+.ticket-dialog .ticket-upload:hover { background: #dce7ff; }
+.ticket-dialog #ticket-format, .ticket-file { text-align: center; font-size: .875rem; }
+.ticket-file { overflow-wrap: anywhere; }
+.ticket-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1.25rem; }
