@@ -16,3 +16,11 @@
 @media (max-width: 600px) { .login-page { padding-top: 6.25rem; min-height: 100svh; } }
 
 .login-links a{color:#888;font-size:0.8125rem}.center-link{display:block;text-align:center;font-size:0.8125rem;margin:1.25rem auto 0}.signup-page{padding-top:5.75rem}.form-label{display:block}.login-heading .small-title{font-size:1.5rem;letter-spacing:0}
+
+.login-panel { position: relative; }
+.login-heading .wordmark { color: #111; letter-spacing: .0625rem; }
+.social-login a:has(.google-brand) { border: 0; }
+.auth-back { position: absolute; top: .65rem; left: .65rem; padding: .45rem .65rem; }
+.auth-return-label { margin: 1rem 0 .25rem; text-align: center; font-size: .8rem; color: #626b7d; }
+.auth-return { width: fit-content; margin: .4rem auto 0; padding: .45rem .9rem; border-radius: .55rem; }
+.auth-return:hover, .auth-back:hover { background: #eef3ff; text-decoration: none; }

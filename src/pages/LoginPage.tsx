@@ -1,3 +1,4 @@
+import { validateEmail } from '../auth/validateCredentials'
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
@@ -29,7 +30,11 @@ export default function LoginPage() {
     event.preventDefault()
     if (inFlight.current) return
     setError('')
-    if (!email.trim() || !password.trim()) return
+    const validation = validateEmail(email) || (!password ? '비밀번호를 입력해 주세요.' : '')
+    if (validation) {
+      setError(validation)
+      return
+    }
     inFlight.current = true
     setSubmitting(true)
     try {
@@ -46,19 +51,18 @@ export default function LoginPage() {
   return <main className="login-page">
     <section className="login-panel" aria-labelledby="login-title">
       <header className="login-heading">
-        <h1 id="login-title">LOOKIE</h1>
-        <p>야구, 오늘 처음 봐도 괜찮아요</p>
+        <h1 id="login-title" className="wordmark">L<span>OO</span>KIE</h1>
       </header>
       {state.expired && <p className="login-notice" role="status">로그인이 만료되었어요. 다시 로그인해주세요.</p>}
-      <form className="login-form" data-form-hints="validation-only" onSubmit={submit} aria-busy={submitting}>
+      <form className="login-form" noValidate data-form-hints="off" onSubmit={submit} aria-busy={submitting}>
         <label className="sr-only" htmlFor="email">이메일</label>
         <input id="email" name="email" type="email" autoComplete="username" placeholder="이메일"
           aria-required="true" value={email} disabled={submitting} aria-describedby={error ? 'login-error' : undefined}
-          onChange={event => setEmail(event.target.value)} />
+          onChange={event => { setEmail(event.target.value); setError('') }} />
         <label className="sr-only" htmlFor="password">비밀번호</label>
         <input id="password" name="password" type="password" autoComplete="current-password" placeholder="비밀번호"
           aria-required="true" value={password} disabled={submitting} aria-describedby={error ? 'login-error' : undefined}
-          onChange={event => setPassword(event.target.value)} />
+          onChange={event => { setPassword(event.target.value); setError('') }} />
         {error && <p id="login-error" className="login-error" role="alert">{error}</p>}
         <button className="login-submit" type="submit" disabled={submitting}>{submitting ? '로그인 중…' : '로그인'}</button>
       </form>
@@ -70,7 +74,6 @@ export default function LoginPage() {
         <a href={oauthStartUrl('google')} aria-label="구글로 로그인" title="구글로 로그인"><img className="google-brand" src={googleIcon} alt=""/></a>
         <a href={oauthStartUrl('kakao')} className="kakao-login" aria-label="카카오로 로그인" title="카카오로 로그인"><span className="kakao-symbol"><img src={kakaoIcon} alt=""/></span></a>
       </div>
-      <p className="login-footnote">야구를 알아가는 첫걸음, LOOKIE와 함께해요.</p>
     </section>
   </main>
 }

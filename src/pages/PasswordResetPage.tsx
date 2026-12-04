@@ -1,3 +1,4 @@
+import { validateEmail, validateNewPassword } from '../auth/validateCredentials'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ApiError, getErrorMessage } from '../api/apiClient'
@@ -8,7 +9,6 @@ export default function PasswordResetPage() {
  const [searchParams, setSearchParams] = useSearchParams()
  const [token, setToken] = useState(() => searchParams.get('token'))
  const [email, setEmail] = useState('')
- const [emailFormatInvalid, setEmailFormatInvalid] = useState(false)
  const [password, setPassword] = useState('')
  const [confirmation, setConfirmation] = useState('')
  const [busy, setBusy] = useState(false)
@@ -32,8 +32,9 @@ export default function PasswordResetPage() {
   setError('')
   setNotice('')
 
-  if (token !== null && password !== confirmation) {
-   setError('새 비밀번호와 확인 값이 일치하지 않아요.')
+  const validation = token === null ? validateEmail(email) : validateNewPassword(password, confirmation)
+  if (validation) {
+   setError(validation)
    return
   }
 
@@ -66,6 +67,10 @@ export default function PasswordResetPage() {
  return (
      <main className="login-page">
       <section className="login-panel">
+       {token === null
+        ? <Link className="auth-back" to="/login" aria-label="로그인으로 돌아가기">←</Link>
+        : <button type="button" className="auth-back" aria-label="비밀번호 재설정으로 돌아가기"
+          disabled={busy} onClick={() => { setToken(null); setPassword(''); setConfirmation(''); setError('') }}>←</button>}
        <header className="login-heading">
         <h1 className="small-title">비밀번호 재설정</h1>
         {!complete && (
@@ -76,49 +81,35 @@ export default function PasswordResetPage() {
        {invalidLink && <p className="login-error" role="alert">유효하지 않은 재설정 링크예요.</p>}
 
        {!complete && !invalidLink && (
-           <form className="login-form" onSubmit={submit}>
+           <form className="login-form" noValidate data-form-hints="off" onSubmit={submit}>
             {token === null ? (
                 <>
                  <input
                     type="email" aria-label="이메일" placeholder="이메일"
                     data-form-hints="off" autoComplete="email" maxLength={254} required
-                    aria-invalid={emailFormatInvalid || undefined}
-                    aria-describedby={emailFormatInvalid ? 'reset-email-format-error' : undefined}
                     value={email}
                     onChange={event => {
                      setEmail(event.target.value)
-                     setEmailFormatInvalid(false)
                      setError('')
                      setNotice('')
                     }}
-                    onInvalid={event => {
-                     event.preventDefault()
-                     if (!event.currentTarget.validity.typeMismatch) return
-                     setEmailFormatInvalid(true)
-                     event.currentTarget.focus()
-                    }}
                  />
-                 {emailFormatInvalid && (
-                     <p id="reset-email-format-error" className="login-error" role="alert">
-                      이메일 주소 형식을 확인해 주세요.
-                     </p>
-                 )}
                 </>
             ) : (
                 <>
                  <input
                      type="password" aria-label="새 비밀번호" placeholder="새 비밀번호 (8~20자)"
                      autoComplete="new-password" minLength={8} maxLength={20} required
-                     value={password} onChange={e => setPassword(e.target.value)}
+                     value={password} onChange={e => { setPassword(e.target.value); setError('') }}
                  />
                  <input
                      type="password" aria-label="새 비밀번호 확인" placeholder="새 비밀번호 확인"
                      autoComplete="new-password" minLength={8} maxLength={20} required
-                     value={confirmation} onChange={e => setConfirmation(e.target.value)}
+                     value={confirmation} onChange={e => { setConfirmation(e.target.value); setError('') }}
                  />
                 </>
             )}
-            <button type="submit" className="login-submit" disabled={busy || (token === null && !email.trim())}>
+            <button type="submit" className="login-submit" disabled={busy}>
              {busy ? '처리 중…' : token === null ? '재설정 링크 보내기' : '새 비밀번호 저장'}
             </button>
            </form>
@@ -126,17 +117,7 @@ export default function PasswordResetPage() {
 
        {error && <p className="login-error" role="alert">{error}</p>}
        {notice && <p className="inline-notice" role="status">{notice}</p>}
-       {token !== null && (
-           <button type="button" className="center-link" disabled={busy} onClick={() => {
-            setToken(null)
-            setPassword('')
-            setConfirmation('')
-            setError('')
-           }}>
-            새 링크 요청하기
-           </button>
-       )}
-       <Link className="center-link" to="/login">→ 로그인으로 돌아가기</Link>
+       <Link className="center-link auth-return" to="/login"> 로그인으로 돌아가기</Link>
       </section>
      </main>
  )
