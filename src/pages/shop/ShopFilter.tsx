@@ -12,7 +12,7 @@ export default function ShopFilter<T extends string>({ label, value, options, on
   const panelId = useId()
   const panel = useRef<HTMLDivElement>(null)
   const [draft, setDraft] = useState<T[]>([])
-  const all = <button type="button" className={allLast ? 'shop-club-option' : undefined}
+  const all = <button type="button" className={allLast ? 'secondary-button shop-club-option' : 'secondary-button'}
     aria-pressed={!draft.length} onClick={() => setDraft([])}>전체</button>
 
   return <div className="shop-filter">
@@ -23,7 +23,7 @@ export default function ShopFilter<T extends string>({ label, value, options, on
         {!allLast && all}
         {options.map(option => <button key={option.value} type="button"
           aria-pressed={draft.includes(option.value)}
-          className={allLast ? 'shop-club-option' : undefined}
+          className={allLast ? 'secondary-button shop-club-option' : 'secondary-button'}
           onClick={() => setDraft(current => current.includes(option.value)
             ? current.filter(entry => entry !== option.value) : [...current, option.value])}>
           {option.image && <img src={option.image} alt="" />}

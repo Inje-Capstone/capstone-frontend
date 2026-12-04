@@ -11,20 +11,33 @@
 .replay-team img { width: 3.5rem; height: 3.5rem; object-fit: contain; }
 .rookie-replay .replay-score { align-self: center; font-size: 1.3rem; }
 
+.rookie-home .rookie-learning {
+  --learning-active-scale: 1.3333;
+  --learning-inactive-scale: .6667;
+  padding-block: .85rem;
+}
+
 .rookie-home .rookie-learning .rookie-card {
+  position: relative;
   text-decoration: none;
   transition: transform 160ms ease, filter 160ms ease;
 }
 
 .rookie-home .rookie-learning .rookie-card:is(:hover, :focus-visible) {
   text-decoration: none;
-  transform: scale(1.09);
+  transform: scale(var(--learning-active-scale));
+  z-index: 1;
   filter: brightness(1.04);
 }
 
 .rookie-learning:has(.rookie-card:is(:hover, :focus-visible)) .rookie-card:not(:hover, :focus-visible) {
-  transform: scale(.9);
+  transform: scale(var(--learning-inactive-scale));
   filter: brightness(.87);
+}
+
+@media (hover: hover) {
+  .rookie-home .rookie-learning .rookie-card:first-child { transform-origin: left center; }
+  .rookie-home .rookie-learning .rookie-card:last-child { transform-origin: right center; }
 }
 
 @media (prefers-reduced-motion: reduce) {
