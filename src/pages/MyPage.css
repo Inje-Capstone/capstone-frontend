@@ -1,0 +1,18 @@
+.profile-photo-actions { display: grid; justify-items: center; gap: .4rem; }
+.profile-name { display: flex; align-items: center; gap: .3rem; }
+.profile-heading .profile-photo-edit, .profile-heading .profile-name-edit {
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  min-height: 0;
+  padding: 0;
+  color: #315bdc;
+}
+.profile-heading .profile-photo-edit { border-radius: 50%; background: #e8efff; }
+.profile-heading .profile-name-edit { background: transparent; border: 0; }
+.settings-list .withdrawal-link { border: 0; background: transparent; padding: .25rem 0; border-radius: 0; }
+.profile-team-modal .team-option.selected {
+  background: #dce7ff;
+  border-color: #668be8;
+}
