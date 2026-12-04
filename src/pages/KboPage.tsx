@@ -49,9 +49,9 @@ export default function KboPage() {
           <tbody>{standings.map(([code, win, loss, draw, pct, gap], i) =>
             <tr key={code} className={code === favorite ? 'favorite-club' : undefined}>
               <td>{i + 1}</td>
-              <th scope="row"><TeamIdentity team={code} name={nameFor(code)} />
+              <th scope="row"><div className="kbo-club-name"><TeamIdentity team={code} name={nameFor(code)} />
                 {code === favorite && <span className="rookie-favorite-star" role="img" aria-label="응원팀">★</span>}
-              </th>
+              </div></th>
               <td>{win}</td><td>{loss}</td><td>{draw}</td><td>{pct}</td><td>{gap}</td>
             </tr>)}</tbody>
         </table>

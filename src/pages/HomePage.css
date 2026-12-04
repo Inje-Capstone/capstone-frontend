@@ -18,13 +18,13 @@
 
 .rookie-home .rookie-learning .rookie-card:is(:hover, :focus-visible) {
   text-decoration: none;
-  transform: scale(1.05);
+  transform: scale(1.09);
   filter: brightness(1.04);
 }
 
 .rookie-learning:has(.rookie-card:is(:hover, :focus-visible)) .rookie-card:not(:hover, :focus-visible) {
-  transform: scale(.96);
-  filter: brightness(.92);
+  transform: scale(.9);
+  filter: brightness(.87);
 }
 
 @media (prefers-reduced-motion: reduce) {

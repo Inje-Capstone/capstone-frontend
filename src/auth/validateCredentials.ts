@@ -5,9 +5,15 @@ export function validateEmail(value: string) {
   return ''
 }
 
-export function validateNewPassword(password: string, confirmation: string) {
+export function validatePassword(password: string) {
   if (!password) return '비밀번호를 입력해 주세요.'
   if (!/^(?=.*[0-9])(?=.*[^\p{L}\p{N}\s]).{8,20}$/u.test(password)) return '비밀번호는 8~20자이며 숫자와 특수문자를 포함해야 해요.'
+  return ''
+}
+
+export function validateNewPassword(password: string, confirmation: string) {
+  const error = validatePassword(password)
+  if (error) return error
   if (!confirmation) return '비밀번호 확인을 입력해 주세요.'
   if (password !== confirmation) return '비밀번호가 일치하지 않아요.'
   return ''

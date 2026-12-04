@@ -21,3 +21,5 @@
   border-color: #668be8;
   color: #163875;
 }
+
+.onboarding-card .wizard-buttons > button { flex: 1 1 0; min-width: 0; }
