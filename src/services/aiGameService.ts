@@ -10,8 +10,19 @@ export const aiGameService: GameService = {
   const games = await aiRequest<Game[]>('/api/games', undefined, signal)
   return games.map(game => ({ ...game, playback: game.has_video ? recordingSource(game) : null }))
  },
- listTerms: signal => aiRequest<TermSummary[]>('/api/glossary', undefined, signal),
- getTerm: (id, level, signal) => aiRequest<Term>(`/api/glossary/${encodeURIComponent(id)}?level=${level || 'INTRODUCTORY'}`, undefined, signal),
+ async listTerms(signal) {
+  const terms = await aiRequest<TermSummary[]>('/api/glossary', undefined, signal)
+  if (!Array.isArray(terms)) throw new Error('서버 용어 목록을 불러오지 못했어요.')
+  return terms
+ },
+ async getTerm(id, level, signal) {
+  const query = new URLSearchParams({ level: level ?? 'INTRODUCTORY' })
+  const term = await aiRequest<Term>(`/api/glossary/${encodeURIComponent(id)}?${query}`, undefined, signal)
+  if (term?.id !== id || !term.levels || !Array.isArray(term.related)) {
+   throw new Error('서버 용어 상세 정보를 불러오지 못했어요.')
+  }
+  return term
+ },
  cards(game, t, level, signal, categories = []) {
   const query = new URLSearchParams({ t: String(Math.floor(t)), level: level || 'INTRODUCTORY' })
   categories.forEach(category => query.append('category', category))

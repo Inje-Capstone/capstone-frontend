@@ -7,20 +7,20 @@ import './DictionaryPage.css'
 import type { Term, TermSummary } from '../types/mvp'
 export default function DictionaryPage() {
  const location=useLocation(),[params,setParams]=useSearchParams()
- const [query,setQuery]=useState(''),[category,setCategory]=useState('전체'),[ascending,setAscending]=useState(true)
+ const [query,setQuery]=useState(''),[category,setCategory]=useState<string | null>(null),[ascending,setAscending]=useState(true)
  const terms=useResource<TermSummary[]>(useCallback((signal:AbortSignal)=>listTerms(signal),[]))
  const selected=params.get('term')||terms.data?.[0]?.id||''
  const detail=useResource<Term|null>(useCallback((signal:AbortSignal)=>selected?getTerm(selected,'BEGINNER',signal):Promise.resolve(null),[selected]))
- const filters=['전체','기본 룰','구종 · 투구','전술 · 기록','응원 문화']
- const filtered=terms.data?.filter(t=>(category==='전체'||t.category_label===category)&&[t.name,...t.aliases].some(n=>n.toLowerCase().includes(query.trim().toLowerCase()))).sort((a,b)=>(ascending?1:-1)*a.name.localeCompare(b.name,'ko'))
+ const filters = Array.from(new Map(terms.data?.map(term => [term.category, term.category_label])).entries())
+ const filtered=terms.data?.filter(t=>(category===null||t.category===category)&&[t.name,...t.aliases].some(n=>n.toLowerCase().includes(query.trim().toLowerCase()))).sort((a,b)=>(ascending?1:-1)*a.name.localeCompare(b.name,'ko'))
  const fromWatch=typeof location.state?.watch==='string'?location.state.watch:null
  return (
   <main className="page dictionary-layout"><section aria-label="용어 목록">
    <label className="search-box"><span className="sr-only">용어 검색</span><input type="search" placeholder="용어 검색" value={query} onChange={e=>setQuery(e.target.value)}/><span className="dictionary-search-icon" aria-hidden="true" /></label>
-   <div className="chips">{filters.map(c=><button key={c} className={'chip '+(category===c?'active':'')} aria-pressed={category===c} onClick={()=>setCategory(c)}>{c}</button>)}</div>
+   <div className="chips"><button className={'chip '+(category===null?'active':'')} aria-pressed={category===null} onClick={()=>setCategory(null)}>전체</button>{filters.map(([id,label])=><button key={id} className={'chip '+(category===id?'active':'')} aria-pressed={category===id} onClick={()=>setCategory(id)}>{label}</button>)}</div>
    <div className="dictionary-sort"><button className="chip" aria-label={ascending?'가나다순 오름차순, 내림차순으로 변경':'가나다순 내림차순, 오름차순으로 변경'} aria-pressed={!ascending} onClick={()=>setAscending(v=>!v)}>가나다순 <span aria-hidden="true">{ascending?'↑':'↓'}</span></button></div>
    <ResourceState {...terms}/>
-   <div className="term-list">{filtered?.length===0&&<div className="empty-state">검색 결과가 없어요.<button className="text-button" onClick={()=>{setQuery('');setCategory('전체')}}>검색 초기화</button></div>}
+   <div className="term-list">{terms.data?.length===0 && <p className="muted">등록된 용어가 없어요.</p>}{!!terms.data?.length && filtered?.length===0&&<div className="empty-state">검색 결과가 없어요.<button className="text-button" onClick={()=>{setQuery('');setCategory(null)}}>검색 초기화</button></div>}
     {filtered?.map(term=><button key={term.id} className={'term-row '+(selected===term.id?'selected':'')} onClick={()=>setParams({term:term.id},{state:location.state})} aria-pressed={selected===term.id}><span><strong>{term.name}</strong><small>{term.summary}</small></span><span>›</span></button>)}</div>
   </section>
   <section className="term-detail" aria-label="용어 상세"><ResourceState {...detail}/>

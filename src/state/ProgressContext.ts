@@ -4,7 +4,7 @@ export interface ProgressValue {
  progress:Progress; storageWarning:boolean
  savePlayback:(game:string,t:number)=>void; markSeen:(terms:string[])=>void
  addWatchSeconds:(seconds:number)=>void; setReview:(enabled:boolean)=>void; setCategories:(categories:string[])=>void
- applyConfirmedBalance:(balance:number)=>void; clearLocalData:()=>void
+ clearLocalData:()=>void
  setProfilePhoto:(photo:string|undefined)=>void
  setMascot:(gender:MascotGender)=>void; setMiniLookieHidden:(hidden:boolean)=>void
 }
