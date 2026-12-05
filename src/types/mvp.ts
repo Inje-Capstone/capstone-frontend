@@ -37,7 +37,6 @@ export interface Progress {
   mascot?: MascotGender
   /** 화면 아래를 걸어 다니는 작은 루키를 숨겼나. */
   miniLookieHidden?: boolean
-  points: number; pointsBalanceConfirmed: boolean; inventory: string[]; equipped: Record<string,string>
   seenTerms: string[]; seenTermsByDay: Record<string,string[]>
   playback: Record<string,number>; reviewEnabled: boolean; categories: string[]
   watchSeconds: Record<string,number>

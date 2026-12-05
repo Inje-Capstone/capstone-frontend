@@ -5,15 +5,17 @@ import type { ProgressValue } from './ProgressContext'
 import type { Progress } from '../types/mvp'
 import { seoulDay } from '../data/choices'
 function newProgress():Progress {
- return {points:0,pointsBalanceConfirmed:false,inventory:[],equipped:{},seenTerms:[],seenTermsByDay:{},playback:{},reviewEnabled:true,categories:['기본 룰'],watchSeconds:{}}
+ return {seenTerms:[],seenTermsByDay:{},playback:{},reviewEnabled:true,categories:['기본 룰'],watchSeconds:{}}
 }
 function readProgress(key:string):Progress {
  try {
   const value=JSON.parse(localStorage.getItem(key)||'null') as Progress|null
-  if(value&&Number.isFinite(value.points)&&value.points>=0&&Array.isArray(value.inventory)&&value.playback) {
+  if (value?.playback && typeof value.playback === 'object' && !Array.isArray(value.playback)) {
    const clean={...newProgress(),...value}
-   // Discard the retired quiz cache without touching playback/settings.
-   delete (clean as Progress & {quizzes?:unknown}).quizzes
+   // Keep locally stored playback and preferences while removing retired server-data caches.
+   for (const key of ['quizzes', 'points', 'pointsBalanceConfirmed', 'inventory', 'equipped']) {
+    delete (clean as unknown as Record<string, unknown>)[key]
+   }
    return clean
   }
  }catch{ /* Local records can be discarded if damaged. */ }
@@ -45,7 +47,6 @@ export default function ProgressProvider({children,accountKey}:{children:ReactNo
   setProfilePhoto:profilePhoto=>setProgress(p=>({...p,profilePhoto})),
   setMascot:mascot=>setProgress(p=>({...p,mascot})),
   setMiniLookieHidden:miniLookieHidden=>setProgress(p=>({...p,miniLookieHidden})),
-  applyConfirmedBalance:balance=>{if(Number.isFinite(balance)&&balance>=0)setProgress(p=>({...p,points:balance,pointsBalanceConfirmed:true}))},
   clearLocalData:()=>{cleared.current=true;try{localStorage.removeItem(storageKey)}catch{/* Session still ends if storage is unavailable. */}},
  }),[storageKey])
  return <ProgressContext.Provider value={{progress,storageWarning,...actions}}>{children}</ProgressContext.Provider>
