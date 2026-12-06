@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import ResourceState from '../../components/ResourceState'
 import type { ResourceResult } from '../../hooks/useResource'
@@ -16,6 +17,8 @@ interface Props {
 }
 
 export function WatchCardsPanel({ cards, detected, keyword, expandedCard, simplified, simplifying, error, onExpand, onSimplify }: Props) {
+  const [pickedTerm, setPickedTerm] = useState('')
+  const picked = detected.find(card => card.term_id === pickedTerm)
   return <section className="ai-card-panel">
     <h2>지금 나온 야구 용어</h2>
     <ResourceState {...cards} />
@@ -35,13 +38,18 @@ export function WatchCardsPanel({ cards, detected, keyword, expandedCard, simpli
               </button>
               <Link className="button secondary-button small-button" to={'/dictionary?term=' + encodeURIComponent(card.term_id)} state={{ watch: cards.data?.game_id }}>용어 보기</Link>
             </div>
-            <details className="explanation-reasons"><summary>설명 근거</summary>{card.reasons.map((reason, index) => <p className="small muted" key={index}>{reason}</p>)}</details>
         </div>
       </article>
     })}
     {detected.length > 0 && <details className="card-history">
       <summary>이 영상에서 감지된 키워드 {detected.length}개</summary>
-      <div className="chips">{detected.map(card => <span key={card.term_id} className="chip">{keyword(card)}</span>)}</div>
+      <div className="chips">{detected.map(card => <button key={card.term_id} type="button"
+        className={'chip' + (card.term_id === pickedTerm ? ' active' : '')} aria-pressed={card.term_id === pickedTerm}
+        aria-controls="keyword-rule" onClick={() => setPickedTerm(term => term === card.term_id ? '' : card.term_id)}>{keyword(card)}</button>)}</div>
+      {picked && <div id="keyword-rule" className="keyword-rule">
+        <p>{picked.body}</p>
+        <Link className="button secondary-button small-button" to={'/dictionary?term=' + encodeURIComponent(picked.term_id)} state={{ watch: cards.data?.game_id }}>용어 보기</Link>
+      </div>}
     </details>}
     {error && <p role="alert" className="login-error">{error}</p>}
   </section>

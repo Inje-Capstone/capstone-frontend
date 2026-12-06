@@ -70,3 +70,4 @@
  .splash-welcome .splash-seam{width:22vw;opacity:.5}.splash-welcome .splash-seam.left{left:1vw}.splash-welcome .splash-seam.right{right:1vw}
  .splash-welcome .splash-content{max-width:70vw}
 }
+.keyword-rule{margin-top:.75rem;padding:.75rem .85rem;border-radius:.6rem;background:var(--rookie-bg,#f6f8ff)}.keyword-rule p{margin:0 0 .6rem;line-height:1.55}
