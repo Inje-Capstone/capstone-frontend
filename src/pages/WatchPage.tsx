@@ -15,6 +15,7 @@ import { WatchChat } from './watch/WatchChat'
 import type { ChatMessage } from './watch/WatchChat'
 import { WatchPlayer } from './watch/WatchPlayer'
 import { useWatchData } from './watch/useWatchData'
+import type { MediaHandle } from './watch/youtube'
 
 export default function WatchPage() {
   const { gameId = '' } = useParams()
@@ -36,7 +37,7 @@ export default function WatchPage() {
   const [question, setQuestion] = useState('')
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [chatBusy, setChatBusy] = useState(false)
-  const videoRef = useRef<HTMLVideoElement>(null)
+  const videoRef = useRef<MediaHandle>(null)
   const timeRef = useRef(time)
   const chatLock = useRef(false)
 
@@ -171,7 +172,7 @@ export default function WatchPage() {
         onPlay={() => { setPlaying(true); setVideoError('') }}
         onPause={() => setPlaying(false)}
         onEnd={finish}
-        onError={() => { setPlaying(false); setVideoError('영상 파일을 읽을 수 없어요. 파일 형식과 경로를 확인해주세요.') }}
+        onError={() => { setPlaying(false); setVideoError('영상을 불러올 수 없어요. 네트워크나 영상 주소를 확인해주세요.') }}
       />
       <WatchChat messages={messages} question={question} busy={chatBusy} onQuestionChange={setQuestion} onSubmit={ask} />
     </section>
