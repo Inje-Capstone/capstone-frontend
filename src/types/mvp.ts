@@ -10,6 +10,7 @@ export interface DiagnosisResult { correctCount: number; totalCount: number; lea
 export interface Game {
   id: string; date: string; stadium: string; away_team: string; home_team: string
   score_text: string | null; has_video: boolean; unavailable_reason: string | null; video_duration_sec: number
+  video_url?: string | null
 }
 export interface Card {
   id: string; t: number; title: string; body: string; term_id: string; category: string
