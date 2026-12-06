@@ -1,8 +1,11 @@
 import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
+import ResourceState from '../components/ResourceState'
 import TeamIdentity from '../components/TeamIdentity'
 import { teams } from '../data/choices'
 import { officialClubDirectory, officialStandings, officialTeamStats } from '../data/kbo'
+import { useResource } from '../hooks/useResource'
+import { gamesBehind, listStandings } from '../services/teamService'
 
 const views = [
   { id: 'rank', label: 'KBO 순위' },
@@ -19,6 +22,12 @@ export default function KboPage() {
   const selected = clubs.find(team => team.code === search.get('team')) ??
     clubs.find(team => team.code === favorite) ?? clubs[0]
   const club = selected?.code
+  const standings = useResource(listStandings)
+  const rows = standings.data ?? []
+  const leader = rows[0]
+  const record = rows.find(row => row.code === club)
+  const basis = leader ? `${leader.season ?? ''} 정규시즌 · 출처 ${leader.source}` : ''
+  const nameFor = (code: string) => clubs.find(team => team.code === code)?.displayName ?? code
 
   function setView(view: typeof active) {
     const next = new URLSearchParams(search)
@@ -38,10 +47,28 @@ export default function KboPage() {
     </div>
     {active === 'rank' ? <section className="rookie-card rookie-kbo-panel">
       <div className="rookie-section-heading">
-        <h2>KBO 리그 순위</h2>
+        <h2>{leader?.season ? `${leader.season} ` : ''}KBO 리그 순위</h2>
         <a href={officialStandings} target="_blank" rel="noreferrer">KBO 공식 순위 ↗</a>
       </div>
-      <p className="muted">현재 순위는 KBO 공식 순위에서 확인할 수 있어요.</p>
+      <ResourceState {...standings} />
+      {standings.error && <p className="muted">현재 순위는 KBO 공식 순위에서 확인할 수 있어요.</p>}
+      {leader && <>
+        <p className="muted small">{basis} · 게임차는 1위 기준</p>
+        <div className="rookie-table-scroll" tabIndex={0} aria-label="KBO 리그 순위표">
+          <table className="rookie-table">
+            <caption className="sr-only">{basis} 10개 구단 순위</caption>
+            <thead><tr>{['순위', '팀', '승', '패', '무', '승률', '게임차'].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
+            <tbody>{rows.map(row =>
+              <tr key={row.code} className={row.code === favorite ? 'favorite-club' : undefined}>
+                <td>{row.rank}</td>
+                <th scope="row"><div className="kbo-club-name"><TeamIdentity team={row.code} name={nameFor(row.code)} />
+                  {row.code === favorite && <span className="rookie-favorite-star" role="img" aria-label="응원팀">★</span>}
+                </div></th>
+                <td>{row.wins}</td><td>{row.losses}</td><td>{row.draws}</td><td>{row.winPct.toFixed(3)}</td><td>{gamesBehind(leader, row)}</td>
+              </tr>)}</tbody>
+          </table>
+        </div>
+      </>}
     </section> : active === 'cheer' ? <section className="rookie-card rookie-kbo-panel">
       <h2>우리 팀 응원가</h2>
       <p>KBO 구단 소개에서 우리 팀 공식 사이트로 이동해 응원 콘텐츠를 찾아보세요.</p>
@@ -59,6 +86,16 @@ export default function KboPage() {
         <TeamIdentity team={selected.code} name={selected.displayName} />
         {club === favorite && <span className="rookie-favorite-star" role="img" aria-label="응원팀">★</span>}
       </div>}
+      <ResourceState {...standings} />
+      {record && <>
+        <dl className="rookie-team-stats">
+          <div><dt>순위</dt><dd>{record.rank}위</dd></div>
+          <div><dt>시즌 성적</dt><dd>{record.wins}승 {record.draws}무 {record.losses}패</dd></div>
+          <div><dt>승률</dt><dd>{record.winPct.toFixed(3)}</dd></div>
+        </dl>
+        <p className="muted small">{basis}</p>
+      </>}
+      {standings.data && !record && <p className="muted">이 구단의 시즌 기록이 아직 없어요.</p>}
       <p className="muted">현재 구단별 기록은 KBO 공식 기록실에서 확인할 수 있어요.</p>
       <a className="button" href={officialTeamStats} target="_blank" rel="noreferrer">KBO 팀 기록실 ↗</a>
     </section>}
