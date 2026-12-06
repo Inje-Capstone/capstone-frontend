@@ -1,3 +1,4 @@
+import { useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import ResourceState from '../components/ResourceState'
@@ -5,7 +6,20 @@ import TeamIdentity from '../components/TeamIdentity'
 import { teams } from '../data/choices'
 import { officialClubDirectory, officialStandings, officialTeamStats } from '../data/kbo'
 import { useResource } from '../hooks/useResource'
-import { gamesBehind, listStandings } from '../services/teamService'
+import { gamesBehind, listCheerSongs, listStandings } from '../services/teamService'
+
+/** 구단 공식 채널 응원가 목록 — 팀이 바뀔 때만 다시 부른다. */
+function CheerSongs({ team }: { team: string }) {
+  const cheer = useResource(useCallback((signal: AbortSignal) => listCheerSongs(team, signal), [team]))
+  return <>
+    <ResourceState {...cheer} />
+    {cheer.data && (cheer.data.length ? <ul className="cheer-list">{cheer.data.map(song => <li key={song.url}>
+      <div><strong>{song.title}</strong><small>{song.player ? `${song.player} 응원가` : '팀 응원가'}</small></div>
+      <a className="button secondary-button small-button" href={song.url} target="_blank" rel="noreferrer"
+        aria-label={`${song.title} 구단 공식 영상 열기(새 창)`}>듣기</a>
+    </li>)}</ul> : <p className="muted">아직 등록된 응원가가 없어요.</p>)}
+  </>
+}
 
 const views = [
   { id: 'rank', label: 'KBO 순위' },
@@ -28,6 +42,11 @@ export default function KboPage() {
   const record = rows.find(row => row.code === club)
   const basis = leader ? `${leader.season ?? ''} 정규시즌 · 출처 ${leader.source}` : ''
   const nameFor = (code: string) => clubs.find(team => team.code === code)?.displayName ?? code
+  const clubSelect = <select aria-label="구단 선택" value={club ?? ''} onChange={event => {
+    const next = new URLSearchParams(search)
+    next.set('team', event.target.value)
+    setSearch(next, { replace: true })
+  }}>{clubs.map(team => <option key={team.code} value={team.code}>{team.displayName}</option>)}</select>
 
   function setView(view: typeof active) {
     const next = new URLSearchParams(search)
@@ -70,17 +89,17 @@ export default function KboPage() {
         </div>
       </>}
     </section> : active === 'cheer' ? <section className="rookie-card rookie-kbo-panel">
-      <h2>우리 팀 응원가</h2>
-      <p>KBO 구단 소개에서 우리 팀 공식 사이트로 이동해 응원 콘텐츠를 찾아보세요.</p>
+      <div className="rookie-section-heading">
+        <h2>우리 팀 응원가</h2>
+        {clubSelect}
+      </div>
+      {selected && <CheerSongs team={selected.short} />}
+      <p className="muted small">구단 공식 채널 영상으로 연결돼요. 가사·음원은 담지 않아요.</p>
       <a className="button" href={officialClubDirectory} target="_blank" rel="noreferrer">KBO 구단 소개</a>
     </section> : <section className="rookie-card rookie-kbo-panel">
       <div className="rookie-section-heading">
         <h2>우리 팀 기록</h2>
-        <select aria-label="구단 선택" value={club ?? ''} onChange={event => {
-          const next = new URLSearchParams(search)
-          next.set('team', event.target.value)
-          setSearch(next, { replace: true })
-        }}>{clubs.map(team => <option key={team.code} value={team.code}>{team.displayName}</option>)}</select>
+        {clubSelect}
       </div>
       {selected && <div className="kbo-club-name">
         <TeamIdentity team={selected.code} name={selected.displayName} />

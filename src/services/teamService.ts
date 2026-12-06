@@ -46,3 +46,15 @@ export function gamesBehind(leader: StandingRow, row: StandingRow): string {
   const gap = ((leader.wins - row.wins) + (row.losses - leader.losses)) / 2
   return gap <= 0 ? '-' : String(gap)
 }
+
+/** AI `GET /api/cheer-songs?team=` — 곡명과 구단 공식 채널 링크만(가사·음원 없음). */
+export interface CheerSong {
+  team: string
+  player: string | null
+  title: string
+  url: string
+}
+
+export function listCheerSongs(team: string, signal: AbortSignal): Promise<CheerSong[]> {
+  return aiRequest<CheerSong[]>(`/api/cheer-songs?team=${encodeURIComponent(team)}`, undefined, signal)
+}
