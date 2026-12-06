@@ -176,7 +176,7 @@ export default function ShopPage() {
                 )
               })}
             </ul>
-            <Link to="/" className="button secondary-button">홈에서 보기 ↗</Link>
+            <Link to="/" className="button secondary-button">홈에서 보기</Link>
           </section>
 
           <section className="rookie-shop-products" aria-labelledby="shop-items-title">

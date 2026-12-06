@@ -33,7 +33,7 @@ export function WatchCardsPanel({ cards, detected, keyword, expandedCard, simpli
               <button className="secondary-button small-button" disabled={!card.can_simplify || simplifying === card.id} onClick={() => onSimplify(card)}>
                 {card.can_simplify ? '더 쉽게 설명해줘' : '가장 쉬운 설명이에요'}
               </button>
-              <Link className="button secondary-button small-button" to={'/dictionary?term=' + encodeURIComponent(card.term_id)} state={{ watch: cards.data?.game_id }}>용어 보기 ↗</Link>
+              <Link className="button secondary-button small-button" to={'/dictionary?term=' + encodeURIComponent(card.term_id)} state={{ watch: cards.data?.game_id }}>용어 보기</Link>
             </div>
             <details className="explanation-reasons"><summary>설명 근거</summary>{card.reasons.map((reason, index) => <p className="small muted" key={index}>{reason}</p>)}</details>
         </div>
