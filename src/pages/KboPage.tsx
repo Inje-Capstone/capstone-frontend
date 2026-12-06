@@ -45,7 +45,7 @@ export default function KboPage() {
     </section> : active === 'cheer' ? <section className="rookie-card rookie-kbo-panel">
       <h2>우리 팀 응원가</h2>
       <p>KBO 구단 소개에서 우리 팀 공식 사이트로 이동해 응원 콘텐츠를 찾아보세요.</p>
-      <a className="button" href={officialClubDirectory} target="_blank" rel="noreferrer">KBO 구단 소개 ↗</a>
+      <a className="button" href={officialClubDirectory} target="_blank" rel="noreferrer">KBO 구단 소개</a>
     </section> : <section className="rookie-card rookie-kbo-panel">
       <div className="rookie-section-heading">
         <h2>우리 팀 기록</h2>
@@ -60,7 +60,7 @@ export default function KboPage() {
         {club === favorite && <span className="rookie-favorite-star" role="img" aria-label="응원팀">★</span>}
       </div>}
       <p className="muted">현재 구단별 기록은 KBO 공식 기록실에서 확인할 수 있어요.</p>
-      <a className="button" href={officialTeamStats} target="_blank" rel="noreferrer">KBO 팀 기록실 ↗</a>
+      <a className="button" href={officialTeamStats} target="_blank" rel="noreferrer">KBO 팀 기록실</a>
     </section>}
   </main>
 }

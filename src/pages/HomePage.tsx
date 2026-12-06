@@ -11,6 +11,7 @@ import './HomePage.css'
 import { teamForGameName } from '../data/kbo'
 import { isFavoriteReplay, orderReplays, watchGamePath } from '../data/replayGames'
 import { useResource } from '../hooks/useResource'
+import { useWatchedScores, watchedScoreLabel } from '../hooks/useWatchedScores'
 import { listGames } from '../services/gameService'
 import { useProgress } from '../state/ProgressContext'
 
@@ -42,6 +43,8 @@ export default function HomePage() {
   const ordered = orderReplays(games.data ?? [], team)
   const featured = ordered.find(game => game.playback)
   const visible = ordered.slice(0, expanded ? undefined : 6)
+  const watched = useWatchedScores(featured && !visible.includes(featured) ? [featured, ...visible] : visible, progress.playback)
+  const featuredWatched = featured ? watched[featured.id] : undefined
 
   useEffect(() => {
     if (hash === '#replays') document.getElementById('replays')?.scrollIntoView()
@@ -59,9 +62,11 @@ export default function HomePage() {
         <h2>좋아하는 팀과<br />첫 번째 플레이!</h2>
         {featured && <p>{featured.home_team} vs {featured.away_team} · {featured.date} · {featured.stadium}</p>}
         {featured ? <Link className="button" to={watchGamePath(featured)}>
-          {progress.playback[featured.id] > 0 ? '이어보기' : '경기 보러 가기'} ↗
-        </Link> : <a className="button" href="#replays">경기 목록 보기 ↓</a>}
-        {featured?.score_text && <p className="rookie-feature-score">{featured.score_text}</p>}
+          {progress.playback[featured.id] > 0 ? '이어보기' : '경기 보러 가기'}
+        </Link> : <a className="button" href="#replays">경기 목록 보기</a>}
+        {featured && featuredWatched
+          ? <p className="rookie-feature-score">{featured.away_team} {featuredWatched.away} : {featuredWatched.home} {featured.home_team} <small>{watchedScoreLabel(featuredWatched)}</small></p>
+          : featured?.score_text && <p className="rookie-feature-score">{featured.score_text}</p>}
       </section>
 
       <aside className="rookie-coach" aria-label="나의 루키 라커룸">
@@ -78,14 +83,21 @@ export default function HomePage() {
       <ResourceState {...games} />
       {games.data?.length === 0 && <p className="muted">아직 등록된 경기가 없어요.</p>}
       <ul className="rookie-replay-list">{visible.map(game => {
-        const scores = replayScores(game.score_text, game.away_team, game.home_team)
+        const seen = watched[game.id]
+        const scores = seen ? { away: String(seen.away), home: String(seen.home) }
+          : replayScores(game.score_text, game.away_team, game.home_team)
         const sides = [
           { side: 'away', name: game.away_team, score: scores?.away },
           { side: 'home', name: game.home_team, score: scores?.home },
         ]
         return <li key={game.id} className="rookie-card rookie-replay">
           <div className="rookie-replay-teams">
-            <span className="replay-versus" aria-hidden="true">vs</span>
+            <div className="replay-center">
+              <span className="replay-versus" aria-hidden="true">vs</span>
+              {seen && <small className="replay-seen">{watchedScoreLabel(seen)}</small>}
+              {game.playback && <Link to={watchGamePath(game)} className="button secondary-button small-button"
+                aria-label={game.away_team + ' 대 ' + game.home_team + ' 경기 보기'}>경기 보기</Link>}
+            </div>
             {sides.map(({ side, name, score }) => (
               <div className={`replay-team replay-team-${side}`} key={side}>
                 <TeamIdentity team={teamForGameName(name)?.code ?? null} name={name} />
@@ -93,8 +105,6 @@ export default function HomePage() {
               </div>
             ))}
           </div>
-          {game.playback && <Link to={watchGamePath(game)} className="button secondary-button small-button"
-            aria-label={game.away_team + ' 대 ' + game.home_team + ' 경기 보기'}>경기 보기 ↗</Link>}
         </li>
       })}</ul>
       {!expanded && ordered.length > visible.length &&

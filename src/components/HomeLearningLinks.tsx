@@ -27,7 +27,7 @@ export default function HomeLearningLinks() {
         setFocusedPath(event.currentTarget.matches(':focus-visible') ? to : null)
       }}>
       <span className="rookie-card learning-card">
-        <strong>{label} <span aria-hidden="true">↗</span></strong>
+        <strong>{label}</strong>
       </span>
     </Link>)}
   </div>

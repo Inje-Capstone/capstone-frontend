@@ -149,7 +149,7 @@ export default function WatchPage() {
   return <main className="watch-page rookie-watch">
     <header className="rookie-watch-heading rookie-section-heading">
       <div><h1>{game.home_team} vs {game.away_team}</h1><p>{game.date} · {game.stadium}</p></div>
-      <button type="button" onClick={finish} className="secondary-button">시청 종료 ↗</button>
+      <button type="button" onClick={finish} className="secondary-button">시청 종료</button>
     </header>
     <section className="watch-main" aria-label="경기 영상과 챗봇">
       <WatchPlayer
