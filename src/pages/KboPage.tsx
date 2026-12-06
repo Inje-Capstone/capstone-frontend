@@ -4,7 +4,7 @@ import { useAuth } from '../auth/AuthContext'
 import ResourceState from '../components/ResourceState'
 import TeamIdentity from '../components/TeamIdentity'
 import { teams } from '../data/choices'
-import { officialClubDirectory, officialStandings, officialTeamStats } from '../data/kbo'
+import { officialStandings, officialTeamStats } from '../data/kbo'
 import { useResource } from '../hooks/useResource'
 import { gamesBehind, listCheerSongs, listStandings } from '../services/teamService'
 
@@ -107,7 +107,6 @@ export default function KboPage() {
       </div>
       {selected && <CheerSongs team={selected.short} />}
       <p className="muted small">구단 공식 채널 영상으로 연결돼요. 가사·음원은 담지 않아요.</p>
-      <a className="button" href={officialClubDirectory} target="_blank" rel="noreferrer">KBO 구단 소개</a>
     </section> : <section className="rookie-card rookie-kbo-panel">
       <div className="rookie-section-heading">
         <h2>우리 팀 기록</h2>
