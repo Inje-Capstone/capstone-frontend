@@ -4,20 +4,32 @@ import { useAuth } from '../auth/AuthContext'
 import ResourceState from '../components/ResourceState'
 import TeamIdentity from '../components/TeamIdentity'
 import { teams } from '../data/choices'
-import { officialClubDirectory, officialStandings, officialTeamStats } from '../data/kbo'
+import { officialStandings, officialTeamStats } from '../data/kbo'
 import { useResource } from '../hooks/useResource'
 import { gamesBehind, listCheerSongs, listStandings } from '../services/teamService'
 
-/** 구단 공식 채널 응원가 목록 — 팀이 바뀔 때만 다시 부른다. */
+/** 여러 곡을 한 영상에 이어 붙인 구단 공식 모음 영상(제목으로 가른다). */
+const COLLECTION = /모음|정리|플레이리스트|전곡/
+
+/** 구단 공식 채널 응원가 — 선수 응원가 · 팀 응원가 · 모음 영상으로 나눈다. 팀이 바뀔 때만 다시 부른다. */
 function CheerSongs({ team }: { team: string }) {
   const cheer = useResource(useCallback((signal: AbortSignal) => listCheerSongs(team, signal), [team]))
+  const songs = cheer.data ?? []
+  const groups = [
+    { title: '선수 응원가', items: songs.filter(song => song.player) },
+    { title: '팀 응원가', items: songs.filter(song => !song.player && !COLLECTION.test(song.title)) },
+    { title: '응원가 모음 영상', items: songs.filter(song => !song.player && COLLECTION.test(song.title)) },
+  ].filter(group => group.items.length)
   return <>
     <ResourceState {...cheer} />
-    {cheer.data && (cheer.data.length ? <ul className="cheer-list">{cheer.data.map(song => <li key={song.url}>
-      <div><strong>{song.title}</strong><small>{song.player ? `${song.player} 응원가` : '팀 응원가'}</small></div>
-      <a className="button secondary-button small-button" href={song.url} target="_blank" rel="noreferrer"
-        aria-label={`${song.title} 구단 공식 영상 열기(새 창)`}>듣기</a>
-    </li>)}</ul> : <p className="muted">아직 등록된 응원가가 없어요.</p>)}
+    {cheer.data && (songs.length ? groups.map(group => <section key={group.title} className="cheer-group">
+      <h3>{group.title} <small>{group.items.length}</small></h3>
+      <ul className="cheer-list">{group.items.map(song => <li key={`${song.player ?? ''}|${song.url}`}>
+        <strong>{song.title}</strong>
+        <a className="button secondary-button small-button" href={song.url} target="_blank" rel="noreferrer"
+          aria-label={`${song.title} 구단 공식 영상 열기(새 창)`}>듣기</a>
+      </li>)}</ul>
+    </section>) : <p className="muted">아직 등록된 응원가가 없어요.</p>)}
   </>
 }
 
@@ -95,7 +107,6 @@ export default function KboPage() {
       </div>
       {selected && <CheerSongs team={selected.short} />}
       <p className="muted small">구단 공식 채널 영상으로 연결돼요. 가사·음원은 담지 않아요.</p>
-      <a className="button" href={officialClubDirectory} target="_blank" rel="noreferrer">KBO 구단 소개</a>
     </section> : <section className="rookie-card rookie-kbo-panel">
       <div className="rookie-section-heading">
         <h2>우리 팀 기록</h2>

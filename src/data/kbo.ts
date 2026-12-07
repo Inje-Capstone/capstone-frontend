@@ -2,7 +2,6 @@ import { teams } from './choices'
 import type { SupportedTeam } from '../types/backend'
 
 export const officialStandings = 'https://www.koreabaseball.com/Record/TeamRank/TeamRank.aspx'
-export const officialClubDirectory = 'https://www.koreabaseball.com/Kbo/League/TeamInfo.aspx'
 export const officialTeamStats = 'https://www.koreabaseball.com/Record/Team/Hitter/Basic1.aspx'
 type ClubCode = Exclude<SupportedTeam, 'NONE'>
 
