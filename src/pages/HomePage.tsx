@@ -40,7 +40,8 @@ export default function HomePage() {
   const outfit = useResource(getLoadout)
   const [expanded, setExpanded] = useState(false)
   const team = state.status === 'authenticated' ? state.onboarding.supportedTeam : null
-  const ordered = orderReplays(games.data ?? [], team)
+  // 영상이 없는 경기는 볼 수 없어 홈 목록에 두지 않는다(점수만 있는 빈 카드가 됨).
+  const ordered = orderReplays((games.data ?? []).filter(game => game.playback), team)
   const featured = ordered.find(game => game.playback)
   const visible = ordered.slice(0, expanded ? undefined : 6)
   const watched = useWatchedScores(featured && !visible.includes(featured) ? [featured, ...visible] : visible, progress.playback)
@@ -81,7 +82,7 @@ export default function HomePage() {
 
       </div>
       <ResourceState {...games} />
-      {games.data?.length === 0 && <p className="muted">아직 등록된 경기가 없어요.</p>}
+      {games.data && ordered.length === 0 && <p className="muted">아직 볼 수 있는 경기가 없어요.</p>}
       <ul className="rookie-replay-list">{visible.map(game => {
         const seen = watched[game.id]
         const scores = seen ? { away: String(seen.away), home: String(seen.home) }
