@@ -45,9 +45,10 @@ export const quizService = {
   return summary
  },
 
- async load(): Promise<QuizQuestion[]> {
+ async load(startDate: string, endDate: string): Promise<QuizQuestion[]> {
+  const params = new URLSearchParams({ startDate, endDate })
   const questions = requireResponseData(
-      await apiRequest<QuizQuestionDto[]>('/api/quizzes/questions'),
+      await apiRequest<QuizQuestionDto[]>(`/api/quizzes/questions?${params}`, { timeoutMs: 40_000 }),
   )
 
   if (!Array.isArray(questions)) {
