@@ -33,7 +33,6 @@ export const quizService = {
   }
   return attempts.slice(0, limit)
  },
-
  async attempt(attemptId: number, signal?: AbortSignal): Promise<QuizAttemptDetail> {
   return requireResponseData(await apiRequest<QuizAttemptDetail>('/api/quizzes/attempts/' + attemptId, { signal }))
  },
@@ -41,12 +40,20 @@ export const quizService = {
  async summary(signal?: AbortSignal): Promise<QuizAttemptSummary> {
   const summary = requireResponseData(await apiRequest<QuizAttemptSummary>('/api/quizzes/attempts/summary', { signal }))
   if (![summary.totalCount, summary.correctCount, summary.incorrectCount].every(value => Number.isSafeInteger(value) && value >= 0)
-   || summary.correctCount + summary.incorrectCount !== summary.totalCount) throw new Error('풀이 통계 응답을 확인하지 못했어요.')
+      || summary.correctCount + summary.incorrectCount !== summary.totalCount) throw new Error('풀이 통계 응답을 확인하지 못했어요.')
   return summary
  },
 
- async load(startDate: string, endDate: string): Promise<QuizQuestion[]> {
+ async recordViewedRules(gameId: string, t: number): Promise<void> {
+  await apiRequest<unknown>('/api/quizzes/viewed-rules', {
+   method: 'POST',
+   body: JSON.stringify({ gameId, t }),
+  })
+ },
+
+ async load(startDate: string, endDate: string, viewedOnly = false): Promise<QuizQuestion[]> {
   const params = new URLSearchParams({ startDate, endDate })
+  if (viewedOnly) params.set('viewedOnly', 'true')
   const questions = requireResponseData(
       await apiRequest<QuizQuestionDto[]>(`/api/quizzes/questions?${params}`, { timeoutMs: 40_000 }),
   )

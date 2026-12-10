@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { getErrorMessage } from '../api/apiClient'
 import * as gameService from '../services/gameService'
+import { quizService } from '../services/quizService'
 import { useProgress } from '../state/ProgressContext'
 import { clearReconnect, reconnectTime } from '../state/reconnect'
 import type { Card } from '../types/mvp'
@@ -29,6 +30,8 @@ export default function WatchPage() {
   const [duration, setDuration] = useState(0)
   const [videoError, setVideoError] = useState('')
   const [endModal, setEndModal] = useState(false)
+  const [savingReview, setSavingReview] = useState(false)
+  const [reviewError, setReviewError] = useState('')
   const [simplified, setSimplified] = useState<Record<string, Card>>({})
   const [simplifying, setSimplifying] = useState('')
   const [detectedCards, setDetectedCards] = useState<Record<string, Card[]>>({})
@@ -40,6 +43,7 @@ export default function WatchPage() {
   const videoRef = useRef<MediaHandle>(null)
   const timeRef = useRef(time)
   const chatLock = useRef(false)
+  const reviewLock = useRef(false)
 
   const level = auth.status === 'authenticated' ? auth.onboarding.learningLevel : null
   const data = useWatchData(gameId, time, level, progress.categories)
@@ -101,8 +105,26 @@ export default function WatchPage() {
     setPlaying(false)
     videoRef.current?.pause()
     savePlayback(gameId, timeRef.current)
+    setReviewError('')
     if (progress.reviewEnabled) setEndModal(true)
     else navigate('/')
+  }
+
+  async function openReviewQuiz() {
+    if (reviewLock.current) return
+    reviewLock.current = true
+    setSavingReview(true)
+    setReviewError('')
+    try {
+      const seconds = Math.floor(Math.max(0, Math.min(86_400, timeRef.current)))
+      await quizService.recordViewedRules(gameId, seconds)
+      navigate('/quiz?viewedOnly=true')
+    } catch (cause) {
+      setReviewError(getErrorMessage(cause))
+    } finally {
+      reviewLock.current = false
+      setSavingReview(false)
+    }
   }
 
   async function ask(event: FormEvent) {
@@ -153,40 +175,43 @@ export default function WatchPage() {
     </header>
     <section className="watch-main" aria-label="경기 영상과 챗봇">
       <WatchPlayer
-        source={source} time={time} duration={duration} videoError={videoError} videoRef={videoRef} board={board}
-        onSeek={seek}
-        onMetadata={() => {
-          const video = videoRef.current
-          if (!video || !Number.isFinite(video.duration) || video.duration <= 0) return
-          setDuration(video.duration)
-          video.currentTime = Math.min(timeRef.current, video.duration)
-        }}
-        onTimeUpdate={() => {
-          const video = videoRef.current
-          if (!video) return
-          timeRef.current = video.currentTime
-          setTime(video.currentTime)
-          savePlayback(gameId, video.currentTime)
-          clearReconnect()
-        }}
-        onPlay={() => { setPlaying(true); setVideoError('') }}
-        onPause={() => setPlaying(false)}
-        onEnd={finish}
-        onError={() => { setPlaying(false); setVideoError('영상을 불러올 수 없어요. 네트워크나 영상 주소를 확인해주세요.') }}
+          source={source} time={time} duration={duration} videoError={videoError} videoRef={videoRef} board={board}
+          onSeek={seek}
+          onMetadata={() => {
+            const video = videoRef.current
+            if (!video || !Number.isFinite(video.duration) || video.duration <= 0) return
+            setDuration(video.duration)
+            video.currentTime = Math.min(timeRef.current, video.duration)
+          }}
+          onTimeUpdate={() => {
+            const video = videoRef.current
+            if (!video) return
+            timeRef.current = video.currentTime
+            setTime(video.currentTime)
+            savePlayback(gameId, video.currentTime)
+            clearReconnect()
+          }}
+          onPlay={() => { setPlaying(true); setVideoError('') }}
+          onPause={() => setPlaying(false)}
+          onEnd={finish}
+          onError={() => { setPlaying(false); setVideoError('영상을 불러올 수 없어요. 네트워크나 영상 주소를 확인해주세요.') }}
       />
       <WatchChat messages={messages} question={question} busy={chatBusy} onQuestionChange={setQuestion} onSubmit={ask} />
     </section>
     <aside className="watch-aside">
       <WatchCardsPanel cards={cards} detected={detectedForGame} keyword={keyword} expandedCard={expandedCard}
-        simplified={simplified} simplifying={simplifying} error={panelError} onExpand={setExpandedCard} onSimplify={card => void simplify(card)} />
+                       simplified={simplified} simplifying={simplifying} error={panelError} onExpand={setExpandedCard} onSimplify={card => void simplify(card)} />
       <WatchAnalysisPanel matchup={matchup} moment={moment} />
     </aside>
-    {endModal && <Modal title="시청을 마칠까요?" onClose={() => setEndModal(false)}>
+    {endModal && <Modal title="시청을 마칠까요?" onClose={() => { if (!savingReview) setEndModal(false) }}>
       <div className="watch-end-message">오늘 본 룰을 퀴즈로 복습해볼까요?<br />문제와 보상은 퀴즈 조회 후 확인할 수 있어요.</div>
+      {reviewError && <p role="alert" className="login-error">시청 기록 저장에 실패했어요. {reviewError}</p>}
       <div className="between"><div className="row">
-        <button onClick={() => navigate('/')}>닫기</button>
-        <button className="secondary-button" onClick={() => navigate('/quiz')}>퀴즈 풀기</button>
-      </div><button className="text-button" onClick={() => { setReview(false); navigate('/') }}>다시 보지 않기</button></div>
+        <button disabled={savingReview} onClick={() => navigate('/')}>닫기</button>
+        <button className="secondary-button" disabled={savingReview} onClick={() => void openReviewQuiz()}>
+          {savingReview ? '시청 기록 저장 중…' : '퀴즈 풀기'}
+        </button>
+      </div><button className="text-button" disabled={savingReview} onClick={() => { setReview(false); navigate('/') }}>다시 보지 않기</button></div>
     </Modal>}
   </main>
 }

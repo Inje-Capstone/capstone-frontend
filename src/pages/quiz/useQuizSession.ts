@@ -19,13 +19,13 @@ export function useQuizSession(onAnswerSaved: () => void) {
   const selected = result?.choiceId ?? choice
   const correctCount = Object.values(answers).filter(answer => answer.correct).length
 
-  async function load(period: QuizPeriod) {
+  async function load(period: QuizPeriod, viewedOnly = false) {
     if (lock.current) return
     lock.current = true
     setBusy(true)
     setError('')
     try {
-      const loaded = await quizService.load(period.start, period.end)
+      const loaded = await quizService.load(period.start, period.end, viewedOnly)
       if (!loaded.length) {
         setError('현재 풀 수 있는 퀴즈가 없어요.')
         return
