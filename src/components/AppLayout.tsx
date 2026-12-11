@@ -1,5 +1,5 @@
 import PointBalance from './PointBalance'
-import { getShop } from '../api/shopApi'
+import { apiRequest, requireResponseData } from '../api/apiClient'
 import { useResource } from '../hooks/useResource'
 import { useEffect } from 'react'
 import { clearReconnect } from '../state/reconnect'
@@ -9,17 +9,22 @@ import ProgressProvider from '../state/ProgressProvider'
 import { useProgress } from '../state/ProgressContext'
 import ProfileAvatar from './ProfileAvatar'
 import MiniLookie from './MiniLookie'
+
+async function getPointBalance(signal: AbortSignal) {
+ return requireResponseData(await apiRequest<{ balance: number }>('/api/users/me/points', { signal }))
+}
+
 function Layout() {
  const {progress,storageWarning}=useProgress()
  const {state}=useAuth()
  const location=useLocation()
- const shop = useResource(getShop)
- const retryShop = shop.retry
+ const points = useResource(getPointBalance)
+ const retryPoints = points.retry
  useEffect(() => {
-   const refresh = () => retryShop()
-   window.addEventListener('lookie:shop-purchase', refresh)
-   return () => window.removeEventListener('lookie:shop-purchase', refresh)
- }, [retryShop])
+  const refresh = () => retryPoints()
+  window.addEventListener('lookie:shop-purchase', refresh)
+  return () => window.removeEventListener('lookie:shop-purchase', refresh)
+ }, [retryPoints])
  useEffect(()=>{clearReconnect()},[location.pathname,location.search])
  return <div className="rookie-app">
   {storageWarning&&<p className="storage-warning" role="status">브라우저 저장 공간을 사용할 수 없어 새로고침하면 기록이 사라질 수 있어요.</p>}
@@ -29,11 +34,11 @@ function Layout() {
     <Link to="/" className={location.pathname==='/'&&location.hash!=='#replays'?'active':''}>홈</Link>
     <NavLink to="/watch">경기 시청</NavLink>
     {[['/dictionary','용어 사전'],['/quiz','퀴즈'],['/kbo','KBO 정보'],['/shop','상점']].map(([to,label])=>
-      <NavLink key={to} to={to}>{label}</NavLink>)}
+        <NavLink key={to} to={to}>{label}</NavLink>)}
    </nav>
-   <div className="nav-right">{shop.data && <PointBalance balance={shop.data.balance} />}<NavLink to="/mypage" className="profile-link">
+   <div className="nav-right">{points.data && <PointBalance balance={points.data.balance} />}<NavLink to="/mypage" className="profile-link">
     <ProfileAvatar team={state.status==='authenticated'?state.onboarding.supportedTeam:null}
-      image={progress.profilePhoto ? { src: progress.profilePhoto, alt: '프로필 사진' } : null}/><span>마이페이지</span>
+                   image={progress.profilePhoto ? { src: progress.profilePhoto, alt: '프로필 사진' } : null}/><span>마이페이지</span>
    </NavLink></div>
   </header>
   <div id="main-content"><Outlet/></div>
@@ -47,4 +52,3 @@ export default function AppLayout() {
  try{id=String(JSON.parse(atob(state.token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||'user')}catch{/* Server authentication remains authoritative. */}
  return <ProgressProvider key={id} accountKey={id}><Layout/></ProgressProvider>
 }
-
