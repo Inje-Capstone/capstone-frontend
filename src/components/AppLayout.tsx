@@ -23,7 +23,11 @@ function Layout() {
  useEffect(() => {
   const refresh = () => retryPoints()
   window.addEventListener('lookie:shop-purchase', refresh)
-  return () => window.removeEventListener('lookie:shop-purchase', refresh)
+  window.addEventListener('lookie:ticket-reward', refresh)
+  return () => {
+   window.removeEventListener('lookie:shop-purchase', refresh)
+   window.removeEventListener('lookie:ticket-reward', refresh)
+  }
  }, [retryPoints])
  useEffect(()=>{clearReconnect()},[location.pathname,location.search])
  return <div className="rookie-app">
@@ -45,6 +49,7 @@ function Layout() {
   <MiniLookie/>
  </div>
 }
+
 export default function AppLayout() {
  const {state}=useAuth()
  if(state.status!=='authenticated')return null
