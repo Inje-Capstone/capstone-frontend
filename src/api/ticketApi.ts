@@ -4,6 +4,7 @@ export interface TicketReceipt {
   id: number
   weekStart: string
   status: 'PENDING' | 'APPROVED' | 'REJECTED'
+  awardedPoints: number
 }
 
 export async function submitTicket(image: File) {
