@@ -1,9 +1,28 @@
 import { useRef, useState } from 'react'
-import { submitTicket, type TicketReceipt } from '../api/ticketApi'
+import { getRecentTickets, submitTicket, type TicketReceipt } from '../api/ticketApi'
 import { getErrorMessage } from '../api/apiClient'
+import { useResource } from '../hooks/useResource'
+import ResourceState from './ResourceState'
 import './TicketSubmission.css'
 
 const statusLabels = { PENDING: '심사 대기', APPROVED: '승인', REJECTED: '반려' }
+
+function TicketHistory() {
+  const history = useResource(getRecentTickets)
+
+  return <section aria-labelledby="ticket-history-title">
+    <h3 id="ticket-history-title">최근 접수 내역</h3>
+    <ResourceState {...history} />
+    {history.data && (history.data.length === 0
+        ? <p className="muted">접수한 티켓이 없어요.</p>
+        : <ul>
+          {history.data.map(ticket => <li key={ticket.id}>
+            접수 번호 {ticket.id} · {statusLabels[ticket.status]}<br />
+            <span className="muted small">해당 주 시작일 <time dateTime={ticket.weekStart}>{ticket.weekStart}</time></span>
+          </li>)}
+        </ul>)}
+  </section>
+}
 
 export default function TicketSubmission() {
   const picker = useRef<HTMLInputElement>(null)
@@ -12,6 +31,8 @@ export default function TicketSubmission() {
   const [receipt, setReceipt] = useState<TicketReceipt | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [open, setOpen] = useState(false)
+  const [historyVersion, setHistoryVersion] = useState(0)
 
   async function submit() {
     if (!file || busy) return
@@ -20,6 +41,7 @@ export default function TicketSubmission() {
     try {
       const result = await submitTicket(file)
       setReceipt(result)
+      setHistoryVersion(version => version + 1)
       if (result.awardedPoints > 0) {
         window.dispatchEvent(new Event('lookie:ticket-reward'))
       }
@@ -31,8 +53,11 @@ export default function TicketSubmission() {
   }
 
   return <>
-    <button className="ticket-entry" onClick={() => dialog.current?.showModal()}>티켓인증</button>
-    <dialog ref={dialog} className="ticket-dialog" aria-labelledby="ticket-title">
+    <button className="ticket-entry" onClick={() => {
+      dialog.current?.showModal()
+      setOpen(true)
+    }}>티켓인증</button>
+    <dialog ref={dialog} className="ticket-dialog" aria-labelledby="ticket-title" onClose={() => setOpen(false)}>
       <h2 id="ticket-title">티켓인증</h2>
       <button type="button" className="ticket-upload" disabled={busy}
               aria-label="티켓 이미지 선택" aria-describedby="ticket-format" onClick={() => picker.current?.click()}>
@@ -59,6 +84,7 @@ export default function TicketSubmission() {
       </p>}
       <div className="ticket-actions"><button disabled={!file || busy || !!receipt} onClick={() => void submit()}>{busy ? '제출 중…' : '제출'}</button>
         <button className="secondary-button" onClick={() => dialog.current?.close()}>닫기</button></div>
+      {open && <TicketHistory key={historyVersion} />}
     </dialog>
   </>
 }

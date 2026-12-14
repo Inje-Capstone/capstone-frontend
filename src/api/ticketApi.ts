@@ -1,10 +1,17 @@
 import { apiRequest, requireResponseData } from './apiClient'
 
-export interface TicketReceipt {
+export interface TicketSubmissionSummary {
   id: number
   weekStart: string
   status: 'PENDING' | 'APPROVED' | 'REJECTED'
+}
+
+export interface TicketReceipt extends TicketSubmissionSummary {
   awardedPoints: number
+}
+
+export async function getRecentTickets(signal: AbortSignal): Promise<TicketSubmissionSummary[]> {
+  return requireResponseData(await apiRequest<TicketSubmissionSummary[]>('/api/users/me/tickets', { signal }))
 }
 
 export async function submitTicket(image: File) {
