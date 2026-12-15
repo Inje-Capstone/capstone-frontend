@@ -2,6 +2,7 @@ import { currentQuizPeriod } from './quiz/quizPeriod'
 import './quiz/QuizPage.css'
 import { useCallback, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { getWeeklyQuizRewardProgress } from '../api/pointApi'
 import { quizService } from '../services/quizService'
 import type { QuizAttemptSummary } from '../types/quiz'
 import type { QuizAttempt } from '../types/quiz'
@@ -23,11 +24,16 @@ function QuizPageContent({ viewedOnly }: { viewedOnly: boolean }) {
         correct: historyFilter === 'all' ? undefined : historyFilter === 'correct',
     }, signal), [historyFilter]))
     const summary = useResource<QuizAttemptSummary>(useCallback(signal => quizService.summary(signal), []))
+    const rewardProgress = useResource(getWeeklyQuizRewardProgress)
     const [period, setPeriod] = useState(currentQuizPeriod)
-    const session = useQuizSession(() => {
+
+    function refreshQuizRecords() {
         history.retry()
         summary.retry()
-    })
+        rewardProgress.retry()
+    }
+
+    const session = useQuizSession(refreshQuizRecords)
 
     return (
         <main className="page quiz-layout">
@@ -50,9 +56,10 @@ function QuizPageContent({ viewedOnly }: { viewedOnly: boolean }) {
             <QuizHistoryPanel
                 attempts={history}
                 summary={summary}
+                rewardProgress={rewardProgress}
                 filter={historyFilter}
                 onFilterChange={setHistoryFilter}
-                onRefresh={() => { history.retry(); summary.retry() }}
+                onRefresh={refreshQuizRecords}
             />
         </main>
     )
