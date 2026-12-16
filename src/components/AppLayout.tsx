@@ -40,7 +40,7 @@ function Layout() {
     {[['/dictionary','용어 사전'],['/quiz','퀴즈'],['/kbo','KBO 정보'],['/shop','상점']].map(([to,label])=>
         <NavLink key={to} to={to}>{label}</NavLink>)}
    </nav>
-   <div className="nav-right">{points.data && <PointBalance balance={points.data.balance} />}<NavLink to="/mypage" className="profile-link">
+   <div className="nav-right">{points.data && <PointBalance balance={points.data.balance} showHistory />}<NavLink to="/mypage" className="profile-link">
     <ProfileAvatar team={state.status==='authenticated'?state.onboarding.supportedTeam:null}
                    image={progress.profilePhoto ? { src: progress.profilePhoto, alt: '프로필 사진' } : null}/><span>마이페이지</span>
    </NavLink></div>
