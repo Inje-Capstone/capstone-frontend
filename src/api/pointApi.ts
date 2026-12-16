@@ -13,3 +13,16 @@ export async function getWeeklyQuizRewardProgress(signal: AbortSignal): Promise<
         '/api/users/me/points/weekly-quiz/progress', { signal },
     ))
 }
+
+interface PointHistoryEntry {
+    amount: number
+    type: 'VIDEO_CLICK' | 'VIDEO_INNING' | 'WEEKLY_QUIZ' | 'SHOP_PURCHASE' | 'WEEKLY_TICKET' | 'OTHER'
+    recordedAt: string
+}
+
+export async function getRecentPointHistory(signal: AbortSignal): Promise<PointHistoryEntry[]> {
+    const result = requireResponseData(await apiRequest<{ items: PointHistoryEntry[] }>(
+        '/api/users/me/points/history?page=0&size=10', { signal },
+    ))
+    return result.items
+}
