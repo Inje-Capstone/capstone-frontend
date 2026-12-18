@@ -20,9 +20,16 @@ interface PointHistoryEntry {
     recordedAt: string
 }
 
-export async function getRecentPointHistory(signal: AbortSignal): Promise<PointHistoryEntry[]> {
+export type PointHistoryDirection = 'EARNED' | 'SPENT'
+
+export async function getRecentPointHistory(
+    signal: AbortSignal,
+    direction?: PointHistoryDirection,
+): Promise<PointHistoryEntry[]> {
+    const params = new URLSearchParams({ page: '0', size: '10' })
+    if (direction) params.set('direction', direction)
     const result = requireResponseData(await apiRequest<{ items: PointHistoryEntry[] }>(
-        '/api/users/me/points/history?page=0&size=10', { signal },
+        `/api/users/me/points/history?${params}`, { signal },
     ))
     return result.items
 }
