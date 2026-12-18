@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { getRecentPointHistory } from '../api/pointApi'
+import { useCallback, useState } from 'react'
+import { getRecentPointHistory, type PointHistoryDirection } from '../api/pointApi'
 import { useResource } from '../hooks/useResource'
 import Modal from './Modal'
 import ResourceState from './ResourceState'
@@ -14,24 +14,41 @@ const historyLabels = {
   OTHER: '기타',
 }
 
+const historyFilters = [[undefined, '전체'], ['EARNED', '적립'], ['SPENT', '사용']] as const
+
 const signedPoints = new Intl.NumberFormat('ko-KR', { signDisplay: 'exceptZero' })
 const historyDate = new Intl.DateTimeFormat('ko-KR', {
   dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Seoul',
 })
 
-function PointHistory({ onClose }: { onClose: () => void }) {
-  const history = useResource(getRecentPointHistory)
+function PointHistoryList({ direction }: { direction?: PointHistoryDirection }) {
+  const history = useResource(useCallback(
+      (signal: AbortSignal) => getRecentPointHistory(signal, direction), [direction],
+  ))
 
-  return <Modal title="최근 포인트 내역" onClose={onClose}>
+  return <div aria-live="polite" aria-busy={history.loading}>
     <ResourceState {...history} />
     {history.data && (history.data.length === 0
-        ? <p className="muted">포인트 적립·사용 내역이 없어요.</p>
+        ? <p className="muted">표시할 포인트 내역이 없어요.</p>
         : <ul>{history.data.map((entry, index) => <li className="between" key={`${entry.recordedAt}-${index}`}>
           <p>{historyLabels[entry.type] ?? historyLabels.OTHER}<br />
             <time className="muted small" dateTime={entry.recordedAt}>{historyDate.format(new Date(entry.recordedAt))}</time>
           </p>
           <strong>{signedPoints.format(entry.amount)}P</strong>
         </li>)}</ul>)}
+  </div>
+}
+
+function PointHistory({ onClose }: { onClose: () => void }) {
+  const [direction, setDirection] = useState<PointHistoryDirection>()
+
+  return <Modal title="최근 포인트 내역" onClose={onClose}>
+    <div className="chips" role="group" aria-label="포인트 내역 필터">
+      {historyFilters.map(([value, label]) => <button type="button" key={value ?? 'all'}
+                                                      className={'chip' + (direction === value ? ' active' : '')}
+                                                      aria-pressed={direction === value} onClick={() => setDirection(value)}>{label}</button>)}
+    </div>
+    <PointHistoryList key={direction ?? 'all'} direction={direction} />
   </Modal>
 }
 
