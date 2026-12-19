@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { getRecentPointHistory, type PointHistoryDirection } from '../api/pointApi'
+import { getPointHistory, type PointHistoryDirection } from '../api/pointApi'
 import { useResource } from '../hooks/useResource'
 import Modal from './Modal'
 import ResourceState from './ResourceState'
@@ -22,27 +22,38 @@ const historyDate = new Intl.DateTimeFormat('ko-KR', {
 })
 
 function PointHistoryList({ direction }: { direction?: PointHistoryDirection }) {
+  const [page, setPage] = useState(0)
   const history = useResource(useCallback(
-      (signal: AbortSignal) => getRecentPointHistory(signal, direction), [direction],
+      (signal: AbortSignal) => getPointHistory(signal, page, direction), [page, direction],
   ))
+  const currentPage = history.data?.page === page ? history.data : null
 
-  return <div aria-live="polite" aria-busy={history.loading}>
-    <ResourceState {...history} />
-    {history.data && (history.data.length === 0
-        ? <p className="muted">표시할 포인트 내역이 없어요.</p>
-        : <ul>{history.data.map((entry, index) => <li className="between" key={`${entry.recordedAt}-${index}`}>
-          <p>{historyLabels[entry.type] ?? historyLabels.OTHER}<br />
-            <time className="muted small" dateTime={entry.recordedAt}>{historyDate.format(new Date(entry.recordedAt))}</time>
-          </p>
-          <strong>{signedPoints.format(entry.amount)}P</strong>
-        </li>)}</ul>)}
-  </div>
+  return <>
+    <div aria-live="polite" aria-busy={history.loading}>
+      <ResourceState {...history} />
+      {currentPage && (currentPage.items.length === 0
+          ? <p className="muted">표시할 포인트 내역이 없어요.</p>
+          : <ul>{currentPage.items.map((entry, index) => <li className="between" key={`${entry.recordedAt}-${index}`}>
+            <p>{historyLabels[entry.type] ?? historyLabels.OTHER}<br />
+              <time className="muted small" dateTime={entry.recordedAt}>{historyDate.format(new Date(entry.recordedAt))}</time>
+            </p>
+            <strong>{signedPoints.format(entry.amount)}P</strong>
+          </li>)}</ul>)}
+    </div>
+    <div className="between" role="group" aria-label="포인트 내역 페이지">
+      <button type="button" className="secondary-button small-button" disabled={page === 0 || history.loading}
+              onClick={() => setPage(page - 1)}>이전</button>
+      <span aria-live="polite">{page + 1}페이지</span>
+      <button type="button" className="secondary-button small-button" disabled={!currentPage?.hasNext}
+              onClick={() => setPage(page + 1)}>다음</button>
+    </div>
+  </>
 }
 
 function PointHistory({ onClose }: { onClose: () => void }) {
   const [direction, setDirection] = useState<PointHistoryDirection>()
 
-  return <Modal title="최근 포인트 내역" onClose={onClose}>
+  return <Modal title="포인트 내역" onClose={onClose}>
     <div className="chips" role="group" aria-label="포인트 내역 필터">
       {historyFilters.map(([value, label]) => <button type="button" key={value ?? 'all'}
                                                       className={'chip' + (direction === value ? ' active' : '')}

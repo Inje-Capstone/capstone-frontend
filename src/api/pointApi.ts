@@ -22,14 +22,21 @@ interface PointHistoryEntry {
 
 export type PointHistoryDirection = 'EARNED' | 'SPENT'
 
-export async function getRecentPointHistory(
+interface PointHistoryPage {
+    items: PointHistoryEntry[]
+    page: number
+    size: number
+    hasNext: boolean
+}
+
+export async function getPointHistory(
     signal: AbortSignal,
+    page: number,
     direction?: PointHistoryDirection,
-): Promise<PointHistoryEntry[]> {
-    const params = new URLSearchParams({ page: '0', size: '10' })
+): Promise<PointHistoryPage> {
+    const params = new URLSearchParams({ page: String(page), size: '10' })
     if (direction) params.set('direction', direction)
-    const result = requireResponseData(await apiRequest<{ items: PointHistoryEntry[] }>(
+    return requireResponseData(await apiRequest<PointHistoryPage>(
         `/api/users/me/points/history?${params}`, { signal },
     ))
-    return result.items
 }
