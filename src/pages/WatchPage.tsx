@@ -12,6 +12,7 @@ import Modal from '../components/Modal'
 import ResourceState from '../components/ResourceState'
 import { WatchAnalysisPanel } from './watch/WatchAnalysisPanel'
 import { WatchCardsPanel } from './watch/WatchCardsPanel'
+import { WatchInningReward } from './watch/WatchInningReward'
 import { WatchChat } from './watch/WatchChat'
 import type { ChatMessage } from './watch/WatchChat'
 import { WatchPlayer } from './watch/WatchPlayer'
@@ -202,6 +203,7 @@ export default function WatchPage() {
       <WatchCardsPanel cards={cards} detected={detectedForGame} keyword={keyword} expandedCard={expandedCard}
                        simplified={simplified} simplifying={simplifying} error={panelError} onExpand={setExpandedCard} onSimplify={card => void simplify(card)} />
       <WatchAnalysisPanel matchup={matchup} moment={moment} />
+      <WatchInningReward />
     </aside>
     {endModal && <Modal title="시청을 마칠까요?" onClose={() => { if (!savingReview) setEndModal(false) }}>
       <div className="watch-end-message">오늘 본 룰을 퀴즈로 복습해볼까요?<br />문제와 보상은 퀴즈 조회 후 확인할 수 있어요.</div>
