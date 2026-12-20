@@ -14,6 +14,19 @@ export async function getWeeklyQuizRewardProgress(signal: AbortSignal): Promise<
     ))
 }
 
+interface VideoInningRewardStatus {
+    dailyLimit: number
+    earnedToday: number
+    remainingToday: number
+    resetsAt: string
+}
+
+export async function getVideoInningRewardStatus(signal: AbortSignal): Promise<VideoInningRewardStatus> {
+    return requireResponseData(await apiRequest<VideoInningRewardStatus>(
+        '/api/users/me/points/video-inning/status', { signal },
+    ))
+}
+
 interface PointHistoryEntry {
     amount: number
     type: 'VIDEO_CLICK' | 'VIDEO_INNING' | 'WEEKLY_QUIZ' | 'SHOP_PURCHASE' | 'WEEKLY_TICKET' | 'OTHER'
