@@ -1,5 +1,6 @@
 import PointBalance from './PointBalance'
 import { apiRequest, requireResponseData } from '../api/apiClient'
+import { VIDEO_CLICK_REWARD_EVENT } from '../api/pointApi'
 import { useResource } from '../hooks/useResource'
 import { useEffect } from 'react'
 import { clearReconnect } from '../state/reconnect'
@@ -24,9 +25,11 @@ function Layout() {
   const refresh = () => retryPoints()
   window.addEventListener('lookie:shop-purchase', refresh)
   window.addEventListener('lookie:ticket-reward', refresh)
+  window.addEventListener(VIDEO_CLICK_REWARD_EVENT, refresh)
   return () => {
    window.removeEventListener('lookie:shop-purchase', refresh)
    window.removeEventListener('lookie:ticket-reward', refresh)
+   window.removeEventListener(VIDEO_CLICK_REWARD_EVENT, refresh)
   }
  }, [retryPoints])
  useEffect(()=>{clearReconnect()},[location.pathname,location.search])
