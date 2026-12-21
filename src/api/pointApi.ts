@@ -1,5 +1,19 @@
 import { apiRequest, requireResponseData } from './apiClient'
 
+export const VIDEO_CLICK_REWARD_EVENT = 'lookie:video-click-reward'
+
+interface VideoClickReward {
+    awarded: boolean
+    balance: number
+}
+
+export async function claimVideoClickReward(gameId: string): Promise<VideoClickReward> {
+    return requireResponseData(await apiRequest<VideoClickReward>('/api/users/me/points/video-click', {
+        method: 'POST',
+        body: JSON.stringify({ gameId }),
+    }))
+}
+
 export interface WeeklyQuizRewardProgress {
     weekStart: string
     weekEndsAt: string

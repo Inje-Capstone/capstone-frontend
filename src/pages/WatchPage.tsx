@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { getErrorMessage } from '../api/apiClient'
+import { claimVideoClickReward, VIDEO_CLICK_REWARD_EVENT } from '../api/pointApi'
 import * as gameService from '../services/gameService'
 import { quizService } from '../services/quizService'
 import { useProgress } from '../state/ProgressContext'
@@ -30,6 +31,7 @@ export default function WatchPage() {
   const [playing, setPlaying] = useState(false)
   const [duration, setDuration] = useState(0)
   const [videoError, setVideoError] = useState('')
+  const [rewardedGameId, setRewardedGameId] = useState<string | null>(null)
   const [endModal, setEndModal] = useState(false)
   const [savingReview, setSavingReview] = useState(false)
   const [reviewError, setReviewError] = useState('')
@@ -45,6 +47,7 @@ export default function WatchPage() {
   const timeRef = useRef(time)
   const chatLock = useRef(false)
   const reviewLock = useRef(false)
+  const requestedVideoRewards = useRef(new Set<string>())
 
   const level = auth.status === 'authenticated' ? auth.onboarding.learningLevel : null
   const data = useWatchData(gameId, time, level, progress.categories)
@@ -92,6 +95,23 @@ export default function WatchPage() {
     }, 1000)
     return () => window.clearInterval(timer)
   }, [playing, addWatchSeconds])
+
+  async function play() {
+    setPlaying(true)
+    setVideoError('')
+    if (requestedVideoRewards.current.has(gameId)) return
+    requestedVideoRewards.current.add(gameId)
+
+    try {
+      const reward = await claimVideoClickReward(gameId)
+      if (reward.awarded) {
+        setRewardedGameId(gameId)
+      }
+      window.dispatchEvent(new Event(VIDEO_CLICK_REWARD_EVENT))
+    } catch {
+      requestedVideoRewards.current.delete(gameId)
+    }
+  }
 
   function seek(next: number) {
     const nextTime = Math.max(0, Math.min(duration, next))
@@ -171,7 +191,11 @@ export default function WatchPage() {
 
   return <main className="watch-page rookie-watch">
     <header className="rookie-watch-heading rookie-section-heading">
-      <div><h1>{game.home_team} vs {game.away_team}</h1><p>{game.date} · {game.stadium}</p></div>
+      <div>
+        <h1>{game.home_team} vs {game.away_team}</h1>
+        <p>{game.date} · {game.stadium}</p>
+        {rewardedGameId === gameId && <p role="status">영상 재생 보상 1P가 적립됐어요.</p>}
+      </div>
       <button type="button" onClick={finish} className="secondary-button">시청 종료</button>
     </header>
     <section className="watch-main" aria-label="경기 영상과 챗봇">
@@ -192,7 +216,7 @@ export default function WatchPage() {
             savePlayback(gameId, video.currentTime)
             clearReconnect()
           }}
-          onPlay={() => { setPlaying(true); setVideoError('') }}
+          onPlay={() => void play()}
           onPause={() => setPlaying(false)}
           onEnd={finish}
           onError={() => { setPlaying(false); setVideoError('영상을 불러올 수 없어요. 네트워크나 영상 주소를 확인해주세요.') }}
